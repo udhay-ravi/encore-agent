@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Encore</title>
+<meta name="description" content="Encore is a PR agent for dance workshops. Make the banner, plan the countdown posts and approve each one.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Encore">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D1D1F'/%3E%3Crect x='22' y='22' width='20' height='20' fill='%23C9A96E' transform='rotate(45 32 32)'/%3E%3C/svg%3E">
+<script src="/claude-shim.js"></script>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&family=Rozha+One&display=swap">
+<style>
+/* VOICE everyday tool, calm and quiet like a well made phone app
+   IDEA a native messaging app with a stage manager inside, with cards for every poster and post
+   PICTURE the banner cards rendered from the artist's own photo
+   COLOUR white and soft grey grounds, near black ink and buttons, one champagne note on the wordmark, true black at night
+   TYPE Inter in four sizes, poster faces Anton, Cormorant and Rozha One only on the banners
+   LAYOUT one 600px column with a large title, the thread, then composer and tab bar pinned below, same on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#000000);--s1:light-dark(#FFFFFF,#1C1C1E);--s2:light-dark(#F2F2F5,#2C2C2E);--s3:light-dark(#E8E8ED,#3A3A3C);--segon:light-dark(#FFFFFF,#636366);
+--line:light-dark(#E5E5EA,#38383A);--ink:light-dark(#1D1D1F,#F5F5F7);--mute:light-dark(#6E6E73,#A1A1A6);
+--btn:light-dark(#1D1D1F,#F5F5F7);--onbtn:light-dark(#FFFFFF,#000000);--acc:light-dark(#A07A3C,#C9A96E);
+--warnbg:light-dark(#FFF2DC,#3A2A10);--warnfg:light-dark(#8A5A00,#F2C77A);--goodbg:light-dark(#E6F4EA,#14301C);--good:light-dark(#1E7A3A,#8FD3A6);
+--sh:light-dark(rgba(0,0,0,.06),rgba(0,0,0,0));--glass:light-dark(rgba(255,255,255,.82),rgba(0,0,0,.78));
+--sans:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font:16px/1.45 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+a{color:var(--ink)}
+.wrap{max-width:600px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);display:flex;align-items:center;gap:12px;padding:14px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
+.brand{font:700 22px/1.1 var(--sans);letter-spacing:-.02em}
+.brand::before{content:"";display:inline-block;width:7px;height:7px;background:var(--acc);transform:rotate(45deg);margin:0 9px 3px 1px;vertical-align:middle}
+.sub{font-size:13px;color:var(--mute);margin-top:2px}
+.backslot:empty{display:none}
+.backslot .btn{max-width:42vw;padding:0 14px 0 8px}
+.grow{flex:1}
+h1,h2{font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:24px}
+h3{font-size:15px;font-weight:600;margin:22px 0 8px}
+p{margin:0}
+.mute{color:var(--mute)}.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center}.wrapr{flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:12px}
+.btn{height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--s2);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--s3)}
+.btn.pri{background:var(--btn);color:var(--onbtn)}
+.btn.pri:hover{opacity:.88;background:var(--btn)}
+.btn.sm{height:34px;padding:0 14px;font-size:14px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ib{width:36px;height:36px;flex:none;border-radius:18px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mute);padding:0}
+.ib:hover{background:var(--s2);color:var(--ink)}
+.ib.on{background:var(--s2);color:var(--ink)}
+.ib.send{background:var(--btn);color:var(--onbtn)}
+.ib.send:disabled{background:var(--s3);color:var(--mute)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 1px 2px var(--sh),0 8px 24px var(--sh)}
+.card.acc{border-color:var(--ink)}
+label.l{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:6px}
+input[type=text],input[type=url],input[type=date],input[type=time],textarea,select{width:100%;min-height:44px;border-radius:12px;border:1px solid transparent;background:var(--s2);padding:10px 14px;font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--ink);background:var(--s1)}
+textarea{resize:vertical}
+.miss{border-color:#FF9500!important}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--s2);color:var(--mute);white-space:nowrap}
+.pill.awaiting,.pill.held,.pill.ready{background:var(--warnbg);color:var(--warnfg)}
+.pill.approved{color:var(--ink)}
+.pill.posted{background:var(--goodbg);color:var(--good)}
+/* thread */
+.thread{display:flex;flex-direction:column;gap:18px}
+.msg{display:flex;gap:0;align-items:flex-start}
+.msg.me{justify-content:flex-end}
+.msg.me.col{flex-direction:column;align-items:flex-end;gap:6px}
+.bub{background:var(--btn);color:var(--onbtn);border-radius:20px 20px 6px 20px;padding:10px 15px;max-width:82%;white-space:pre-wrap;overflow-wrap:anywhere}
+.dot{display:none}
+.err .ab>p{color:#D70015}
+.ab{flex:1;display:flex;flex-direction:column;gap:12px}
+.ab>p{white-space:pre-wrap;max-width:92%}
+.ab>.btn{align-self:flex-start}
+.typing{display:flex;gap:5px;padding:4px 0}.typing i{width:7px;height:7px;border-radius:4px;background:var(--mute);animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.typing i{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--s2);color:var(--ink);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.chip:hover{background:var(--s3)}
+.drow{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.drow:last-of-type{border-bottom:0}
+.drow>span:last-child{text-align:right;overflow-wrap:anywhere}
+.tag{color:var(--warnfg);font-weight:600}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pic{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;border:0;background:var(--s2);padding:0;cursor:pointer}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic.add{display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.pic .x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mphoto{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:16px;display:block}
+.vers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vers.one{grid-template-columns:minmax(0,300px)}
+.ver{margin:0;border:1px solid var(--line);border-radius:18px;background:var(--s1);overflow:hidden;box-shadow:0 1px 2px var(--sh),0 8px 24px var(--sh)}
+.ver.sel{outline:2px solid var(--ink);outline-offset:-1px}
+.vimg{display:block;width:100%;padding:0;border:0;background:var(--s2);cursor:zoom-in;aspect-ratio:4/5}
+.vimg img{width:100%;height:100%;object-fit:cover;display:block}
+.ver figcaption{padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.ver figcaption b{font-size:15px}
+.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+.postc{display:flex;gap:14px;padding:12px;border-radius:18px;background:var(--s1);border:1px solid var(--line);box-shadow:0 1px 2px var(--sh),0 8px 24px var(--sh)}
+.pthumb{flex:none;align-self:flex-start;width:84px;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--s2);padding:0;border:0;cursor:zoom-in}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pbody{flex:1;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.pbody b{font-size:15px}
+.snip{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;background:var(--s2);border-radius:10px;padding:3px}
+.seg button{height:32px;border-radius:8px;border:0;background:transparent;color:var(--ink);font-weight:500;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--segon);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* fixed chrome */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dock-in{max-width:600px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-left,0px))}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 0;font-size:14px}
+.ctrl input{width:18px;height:18px;accent-color:var(--btn)}
+.comp{display:flex;gap:4px;align-items:flex-end;padding:8px 0;margin:0}
+.comp textarea{min-height:38px;max-height:150px;border-radius:19px;padding:8px 14px;resize:none;flex:1;font-size:16px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);max-width:600px;margin:0 auto}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 8px;font-size:11px;font-weight:600;color:var(--mute);text-decoration:none;position:relative}
+.tabs a svg.i{width:24px;height:24px}
+.tabs a[aria-current=page]{color:var(--ink)}
+.badge{position:absolute;top:2px;left:calc(50% + 7px);min-width:18px;height:18px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);width:min(576px,calc(100% - 24px));bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:12;background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:14px 16px 16px;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.preset{display:flex;flex-direction:column;gap:3px;text-align:left;padding:14px;border-radius:14px;border:0;background:var(--s2);cursor:pointer;font-size:14px}
+.preset:hover{background:var(--s3)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--btn);color:var(--onbtn);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:40;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.over{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));color:#F5F5F7}
+.over img{max-width:100%;max-height:calc(100% - 80px);border-radius:14px}
+.over .mute{color:#A1A1A6}
+.over .btn{background:rgba(255,255,255,.16);color:#fff}
+.mk{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:12px max(12px,calc(50% - 290px)) calc(12px + env(safe-area-inset-bottom,0px))}
+.mkstage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.mkstage img{max-width:100%;max-height:100%;border-radius:14px;pointer-events:none;user-select:none}
+.mkstage canvas{position:absolute;touch-action:none;cursor:crosshair}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--s2);border-radius:14px;padding:12px}
+.tile b{display:block;font:700 22px/1.1 var(--sans);letter-spacing:-.02em}
+.tile span{font-size:12px;color:var(--mute)}
+.item{display:flex;gap:14px;align-items:center;padding:12px;border-radius:18px;border:1px solid var(--line);background:var(--s1);color:var(--ink);text-decoration:none;cursor:pointer;width:100%;text-align:left;box-shadow:0 1px 2px var(--sh),0 8px 24px var(--sh)}
+.item.acc{border-color:var(--ink)}
+.item img{width:52px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;flex:none;background:var(--s2)}
+.note{font-size:13px;color:var(--mute);background:var(--s2);border-radius:14px;padding:12px 14px}
+details.card>summary{list-style:none}details.card>summary::-webkit-details-marker{display:none}
+/* instagram */
+.fmts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fmt{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px;font-weight:500;cursor:pointer}
+.fmt[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--onbtn);font-weight:600}
+.fmt svg.i{width:15px;height:15px}
+.lives{display:flex;flex-direction:column;gap:2px}
+.live{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;color:var(--ink);text-decoration:none}
+.live .ok{width:18px;height:18px;border-radius:9px;background:var(--goodbg);color:var(--good);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.live .ok svg.i{width:12px;height:12px;stroke-width:2.6}
+.live>svg.i{width:15px;height:15px;color:var(--mute)}
+.igrow{display:flex;align-items:center;gap:12px}
+.igav{width:44px;height:44px;border-radius:22px;flex:none;background:var(--s2);display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:700}
+.igav img{width:100%;height:100%;object-fit:cover}
+.signin{min-height:calc(100vh - 120px);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px 4px 40px;max-width:420px;margin:0 auto}
+.signin .mark{width:56px;height:56px;border-radius:16px;background:var(--btn);display:flex;align-items:center;justify-content:center}
+.signin .mark i{width:18px;height:18px;background:var(--acc);transform:rotate(45deg)}
+.signin h1{font-size:38px}
+.signin .btn{height:52px;font-size:16px}
+.signin ul{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:12px}
+.signin li{display:flex;gap:12px;align-items:center;font-size:15px}
+.signin li svg.i{flex:none;color:var(--acc)}
+.linkbtn{border:0;background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:500;cursor:pointer;padding:10px}
+/* home */
+.hello{padding:4px 0 2px}
+.qa+.sech,.qa+.okbar{margin-top:22px!important}
+.eyebrow{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 12px}
+.sech h2{font-size:22px}
+.sech a{font-size:15px;font-weight:500;color:var(--mute);text-decoration:none}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 20px;scrollbar-width:none;scroll-padding:0 16px}
+.rail::-webkit-scrollbar{display:none}
+.rail.one{grid-auto-columns:100%}
+.feat{scroll-snap-align:start;background:var(--s1);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 1px 2px var(--sh),0 8px 24px var(--sh);display:flex;flex-direction:column}
+.feat-img{display:block;width:100%;padding:0;border:0;background:var(--s2);aspect-ratio:11/10;cursor:zoom-in}
+.feat-img img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
+.feat-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.feat-body b{font-size:17px}
+.feat-body .row.wrapr{margin-top:10px}
+.feat-link{color:var(--ink);text-decoration:none;display:block}
+.feat-link b{display:block}
+.count{display:flex;flex-direction:column;gap:14px;text-decoration:none;color:var(--ink)}
+.count+.count{margin-top:12px}
+.cthumb{width:56px;flex:none;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--s2)}
+.cthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.days{text-align:right;flex:none}
+.days b{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.days span{font-size:12px;color:var(--mute)}
+.steps{display:flex;gap:4px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--s3)}
+.steps i.posted{background:var(--good)}
+.steps i.awaiting,.steps i.held,.steps i.ready{background:#FF9F0A}
+.steps i.approved{background:var(--ink)}
+.steps i.skipped,.steps i.missed{background:var(--line)}
+.group{background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px var(--sh),0 8px 24px var(--sh)}
+.lrow{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border:0;background:none;color:var(--ink);text-decoration:none;text-align:left;cursor:pointer;font:inherit}
+.lrow+.lrow{border-top:1px solid var(--line)}
+.lrow:hover{background:var(--s2)}
+.lrow .grow b{display:block;font-size:15px;font-weight:600}
+.lrow>svg.i{width:16px;height:16px;color:var(--mute);flex:none}
+.lrow.done .grow b{color:var(--mute);font-weight:500}
+.lrow:disabled{cursor:default}.lrow:disabled:hover{background:none}
+.cal{width:44px;flex:none;text-align:center;border-radius:10px;background:var(--s2);padding:5px 0 6px}
+.cal span{display:block;font-size:10px;font-weight:700;color:#FF3B30;letter-spacing:.06em}
+.cal b{display:block;font-size:19px;line-height:1.1}
+.chk{width:24px;height:24px;border-radius:12px;border:1.5px solid var(--s3);flex:none;display:flex;align-items:center;justify-content:center}
+.chk.on{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
+.chk svg.i{width:14px;height:14px;stroke-width:2.6}
+.meter{height:4px;background:var(--s2);border-radius:2px;overflow:hidden;margin:0 0 12px}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.qa{display:flex;gap:6px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.qa::-webkit-scrollbar{display:none}
+.qa button{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 12px;border-radius:999px;border:0;background:var(--s2);cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+.qa button:hover{background:var(--s3)}
+.qa button.main{background:var(--btn);color:var(--onbtn)}
+.qa button.main:hover{opacity:.88}
+.qa svg.i{width:17px;height:17px}
+.qa button{gap:6px}
+.hero{display:flex;flex-direction:column;gap:14px;padding:22px 20px 20px}
+.hero h2{font-size:26px}
+.hero ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.hero li{display:flex;gap:12px;align-items:center;font-size:15px}
+.hero li span{width:26px;height:26px;flex:none;border-radius:13px;background:var(--s2);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.okbar{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--goodbg);color:var(--good);font-weight:500;font-size:15px}
+.okbar svg.i{flex:none}
+.resume{display:flex;gap:14px;align-items:center}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div id="backSlot" class="backslot"></div>
+    <div class="grow"><div class="brand">Encore</div><p class="sub" id="status">Your PR agent for workshops</p></div>
+    <button class="btn sm" id="reviewBtn" type="button" hidden>Review</button>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
+
+<div class="dock" id="dock">
+  <div class="dock-in">
+    <div id="ctrl"></div>
+    <div id="comp"></div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#home" data-t="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a href="#chat" data-t="chat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg>Chat</a>
+    <a href="#campaigns" data-t="campaigns"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Campaigns</a>
+    <a href="#photos" data-t="photos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Photos</a>
+    <a href="#profile" data-t="profile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>Profile</a>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ---------- tiny helpers ---------- */
+const $ = (s) => document.querySelector(s);
+function el(tag, a = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(a || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'text') n.textContent = v;
+    else if (k === 'class') n.className = v;
+    else if (k === 'value') n.value = v;
+    else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+const PATHS = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  send: '<path d="M12 19V5M6 11l6-6 6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>', chev: '<path d="M9 6l6 6-6 6"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  img: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+  chat: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',
+  insta: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.7" cy="7.3" r=".6"/>',
+  feed: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9.5" cy="9.5" r="1.6"/><path d="M20 15l-4.5-4.5L6 20"/>',
+  story: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="4 2.6"/><path d="M12 8.5v7M8.5 12h7"/>',
+  ext: '<path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/>'
+};
+function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = PATHS[n]; return s; }
+const uid8 = () => Math.random().toString(36).slice(2, 10);
+const pad = (n) => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const parseDay = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 864e5);
+const at = (day, time) => { const d = parseDay(day); const [h, m] = time.split(':').map(Number); d.setHours(h, m, 0, 0); return d.getTime(); };
+const fmtDay = (s) => parseDay(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtTime = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + pad(m) : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+const fmtWhen = (ms) => new Date(ms).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(':00', '');
+const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const isTime = (s) => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3000); }
+
+/* ---------- state ---------- */
+const S = {
+  db: null, base: null, ai: null, aiImages: false, dl: null, ready: false,
+  profile: { name: '', hashtags: '', postTime: '18:00', frequency: 3, activeStudio: null },
+  photos: {}, chat: [], studios: {}, campaigns: {},
+  pending: null, showText: true, editing: null, presets: false, imgs: {}
+};
+
+/* ---------- storage: private per-viewer db subtree, else this browser ---------- */
+const local = {
+  get(k) { try { return JSON.parse(localStorage.getItem('encore:' + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('encore:' + k, JSON.stringify(v)); } catch { /* full or blocked */ } },
+  del(k) { try { localStorage.removeItem('encore:' + k); } catch { /* blocked */ } }
+};
+const store = {
+  async all(col) {
+    if (S.base) { const q = await S.base.collection(col).get(); return q.docs.map((d) => ({ id: d.id, ...d.data() })); }
+    return (local.get(col + ':ids') || []).map((id) => local.get(col + ':' + id)).filter(Boolean);
+  },
+  async put(col, id, data) {
+    const body = JSON.parse(JSON.stringify({ ...data, id }));
+    if (S.base) { try { await S.base.collection(col).doc(id).set(body); } catch (e) { toast(e.code === 'quota_exceeded' ? 'Storage is full. Delete some photos.' : 'Could not save just now.'); } return; }
+    local.set(col + ':' + id, body);
+    const ids = new Set(local.get(col + ':ids') || []); ids.add(id); local.set(col + ':ids', [...ids]);
+  },
+  async del(col, id) {
+    if (S.base) { try { await S.base.collection(col).doc(id).delete(); } catch { /* keep going */ } return; }
+    local.del(col + ':' + id); local.set(col + ':ids', (local.get(col + ':ids') || []).filter((x) => x !== id));
+  }
+};
+const saveProfile = () => store.put('meta', 'profile', S.profile);
+const saveChat = () => {
+  S.chat = S.chat.slice(-180);
+  const marks = S.chat.filter((m) => m.thumb);
+  const keep = new Set(marks.slice(-4));
+  return store.put('meta', 'chat', { messages: S.chat.map((m) => (m.thumb && !keep.has(m) ? { ...m, thumb: null } : m)) });
+};
+const saveStudio = (s) => store.put('studios', s.id, s);
+const saveCampaign = (c) => store.put('campaigns', c.id, c);
+
+async function boot() {
+  render();
+  const use = (n) => Promise.race([window.claude?.use?.(n)?.catch(() => null) ?? Promise.resolve(null), new Promise((r) => setTimeout(() => r(null), 15000))]);
+  const [db, user, ai, dl] = await Promise.all(['db', 'user', 'sample', 'downloads'].map(use));
+  S.ai = ai; S.dl = dl;
+  if (ai) { try { S.aiImages = Boolean((await ai.limits())?.images); } catch { S.aiImages = false; } }
+  if (db && user) {
+    try { const id = await user.id(); if (id) { S.db = db; S.base = db.doc(`data/users/${id}/encore`); } } catch { /* local only */ }
+  }
+  try {
+    const meta = await store.all('meta');
+    const prof = meta.find((m) => m.id === 'profile'); if (prof) Object.assign(S.profile, prof);
+    const chat = meta.find((m) => m.id === 'chat'); if (chat) S.chat = chat.messages || [];
+    for (const p of await store.all('photos')) S.photos[p.id] = p;
+    for (const s of await store.all('studios')) S.studios[s.id] = s;
+    for (const c of await store.all('campaigns')) S.campaigns[c.id] = c;
+  } catch { toast('Saved data could not load. Working in this browser for now.'); S.base = null; }
+  if (!S.chat.length) {
+    S.chat.push({ id: uid8(), ts: Date.now(), role: 'agent', kind: 'welcome', text: 'Welcome to Encore. I look after the promotion of your workshops on Instagram. Tell me about your next workshop and we will design the banner together. I keep track of your posts and check with you before each one goes out.' });
+    await saveChat();
+  }
+  S.auth = window.encore ? await window.encore.me : null;
+  try { S.skipSignin = sessionStorage.getItem('encore:skip-signin') === '1'; } catch { S.skipSignin = false; }
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('ig') || qs.has('ig_error')) {
+    const err = qs.get('ig_error');
+    setTimeout(() => toast(!err ? `Signed in as @${S.auth?.user?.username || 'you'}` : {
+      cancelled: 'Instagram sign in was cancelled.', expired: 'That sign in link expired. Try again.', not_allowed: 'This Instagram account is not allowed on this site.',
+      not_set_up: 'Instagram sign in is not set up on this site yet.', failed: 'Instagram sign in did not work. Check the account is a Creator or Business account.'
+    }[err] || 'Instagram sign in did not work.'), 400);
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+  S.ready = true;
+  await checkPosts();
+  render(true);
+  setInterval(() => { checkPosts().then((changed) => { if (changed && !S.pending && !document.querySelector('.mk,.over,form.dform')) render(); }); }, 60000);
+}
+
+/* ---------- Claude ---------- */
+async function askJSON(prompt, opts = {}) {
+  if (!S.ai) return null;
+  try { return await S.ai.json(prompt, { modelTier: opts.tier || 'default', ...(opts.images && S.aiImages ? { images: opts.images } : {}) }); }
+  catch (e) { if (e?.code === 'not_granted') S.ai = null; console.warn('Claude call failed', e?.code); return null; }
+}
+const NO_DASH = 'Never use em dashes or semicolons.';
+
+const BRIEF_KEYS = ['title', 'about', 'event_date', 'event_time', 'venue', 'city', 'ticket_url', 'song', 'movie'];
+const REQUIRED = ['title', 'event_date', 'event_time', 'venue', 'city', 'ticket_url'];
+const LABEL = { title: 'Workshop title', about: 'What it is about', event_date: 'Date', event_time: 'Start time', venue: 'Venue', city: 'City', ticket_url: 'Ticket link', song: 'Song', movie: 'Movie' };
+const missing = (b) => REQUIRED.filter((k) => !b[k] || (k === 'event_date' && !isDay(b[k])) || (k === 'event_time' && !isTime(b[k])) || (k === 'ticket_url' && !/^https?:\/\/\S+\.\S+/.test(b[k])));
+
+async function parseBrief(text, known) {
+  const d = new Date();
+  const out = await askJSON(`Extract a dance workshop brief from what the artist wrote. Today is ${todayStr()}, a ${d.toLocaleDateString('en-US', { weekday: 'long' })}.
+Already known: ${JSON.stringify(known)}. Keep known values unless the new message changes them.
+Reply with only a JSON object with these keys: ${BRIEF_KEYS.join(', ')}.
+event_date as YYYY-MM-DD (the next future date that matches). event_time as 24 hour HH:MM. ticket_url as a full https URL (add https:// if they gave a bare domain). title is the name they gave, or a short one built from what they said. about is 1 or 2 sentences in their words on what the workshop teaches. song and movie only if named. Use null for anything not stated. Never invent details.
+
+Artist wrote:
+${text}`, { tier: 'quick' });
+  const b = { ...known };
+  if (out && typeof out === 'object') {
+    for (const k of BRIEF_KEYS) if (out[k] !== null && out[k] !== undefined && String(out[k]).trim()) b[k] = String(out[k]).trim().slice(0, 400);
+  } else {
+    // Without Claude, keep the text as the description and let the artist fill the form.
+    if (!b.about) b.about = text.slice(0, 300);
+    const url = text.match(/https?:\/\/\S+|\b[\w-]+\.(?:com|org|net|io|co|events)\/\S*/i);
+    if (url && !b.ticket_url) b.ticket_url = /^http/.test(url[0]) ? url[0] : 'https://' + url[0];
+  }
+  if (b.ticket_url && !/^https?:\/\//.test(b.ticket_url)) b.ticket_url = 'https://' + b.ticket_url;
+  return b;
+}
+
+const RECIPE_SPEC = `recipe = {"name": 2 or 3 words, "grade": "duotone"|"tritone"|"warm"|"cool"|"mono"|"natural", "shadow": "#hex" (darkest tone), "mid": "#hex", "highlight": "#hex" (brightest tone), "accent": "#hex" (bright, for small text), "saturation": 0 to 2, "contrast": 0.8 to 1.6, "brightness": 0.7 to 1.3, "light": {"type": "spot"|"rim"|"haze"|"none", "x": 0 to 1, "y": 0 to 1, "color": "#hex", "strength": 0 to 1}, "backdrop": "rays"|"bokeh"|"stage"|"smoke"|"none", "texture": "grain"|"halftone"|"none", "font": "bold"|"classic"|"filmi", "focus": {"x": 0 to 1, "y": 0 to 1}, "regions": []}. focus is the centre of the person's face in the photo. font bold is a tall condensed poster face, classic is an elegant serif, filmi is an Indian film title face.`;
+
+const PRESET_RECIPES = [
+  { name: 'Neon night', grade: 'tritone', shadow: '#12081c', mid: '#6b2a8a', highlight: '#ff8fc2', accent: '#ff7db5', saturation: 1.1, contrast: 1.25, brightness: 1, light: { type: 'spot', x: .5, y: .2, color: '#ff4fa3', strength: .55 }, backdrop: 'bokeh', texture: 'grain', font: 'bold', focus: { x: .5, y: .3 }, regions: [] },
+  { name: 'Golden street', grade: 'warm', shadow: '#1d1206', mid: '#8a5a1c', highlight: '#ffe2a0', accent: '#f2c14e', saturation: 1.2, contrast: 1.15, brightness: 1.02, light: { type: 'haze', x: .7, y: .15, color: '#ffb347', strength: .5 }, backdrop: 'rays', texture: 'grain', font: 'filmi', focus: { x: .5, y: .3 }, regions: [] },
+  { name: 'Spotlight black', grade: 'mono', shadow: '#050505', mid: '#555555', highlight: '#f4f4f4', accent: '#C9A96E', saturation: 0, contrast: 1.4, brightness: .95, light: { type: 'spot', x: .5, y: .05, color: '#ffffff', strength: .6 }, backdrop: 'stage', texture: 'halftone', font: 'classic', focus: { x: .5, y: .3 }, regions: [] }
+];
+
+async function lookRecipes(s, look) {
+  const photo = S.photos[s.photoId];
+  const out = await askJSON(`You art-direct a dance workshop poster made from the artist's own photo${S.aiImages ? ' (attached)' : ''}. The poster engine cannot change clothes, faces or objects. It colour grades the photo, adds light, a backdrop effect, texture and poster typography.
+Turn the look the artist asked for into 2 clearly different recipes that capture its mood, era and palette. If they name a film hero or song, use that film's colour and lighting mood, never a real actor's likeness.
+Look asked for: ${look}
+Workshop: ${s.brief.title || ''}. Song: ${s.brief.song || 'not given'}. Movie: ${s.brief.movie || 'not given'}.
+Reply with only JSON: {"recipes": [recipe, recipe], "note": "one short sentence to the artist on what you went for"} where ${RECIPE_SPEC} ${NO_DASH}`, { images: photo ? dataToBlob(photo.data) : undefined });
+  if (out?.recipes?.length) return { recipes: out.recipes.slice(0, 2).map(normRecipe), note: String(out.note || '') };
+  const i = Math.abs([...look].reduce((a, c) => a + c.charCodeAt(0), 0)) % 3;
+  return { recipes: [PRESET_RECIPES[i], PRESET_RECIPES[(i + 1) % 3]].map(normRecipe), note: '' };
+}
+
+async function editRecipe(s, base, ask, region) {
+  const out = await askJSON(`Here is the current poster recipe: ${JSON.stringify(base)}
+The artist asks: ${ask}
+${region ? `They circled an area centred at x ${region.x.toFixed(2)}, y ${region.y.toFixed(2)} with radius ${region.r.toFixed(2)} (fractions of the poster). Put the change there by adding to "regions" items like {"x","y","r","effect": "brighten"|"darken"|"tint"|"glow"|"blur","color":"#hex","strength": 0 to 1}.` : ''}
+The engine cannot change clothes, faces or objects. For such a request do the closest thing with colour, light, backdrop and texture, and say so plainly in the note.
+Reply with only JSON: {"recipe": the full updated recipe, "note": "one short sentence on what changed"} where ${RECIPE_SPEC} ${NO_DASH}`);
+  if (out?.recipe) return { recipe: normRecipe(out.recipe), note: String(out.note || '') };
+  const r = normRecipe(base);
+  if (/dark/i.test(ask)) r.brightness *= .85; else if (/bright|light/i.test(ask)) r.brightness *= 1.12;
+  if (region) r.regions = [...r.regions, { ...region, effect: /dark/i.test(ask) ? 'darken' : 'brighten', color: r.accent, strength: .6 }];
+  return { recipe: normRecipe(r), note: S.ai ? '' : 'Claude is not connected, so I made a simple brightness change.' };
+}
+
+async function writeCaptions(c, posts) {
+  const b = c.brief;
+  const facts = { workshop: b.title, about: b.about, date: fmtDay(b.event_date), time: fmtTime(b.event_time), venue: b.venue, city: b.city, song: b.song, movie: b.movie, artist: S.profile.name };
+  const out = await askJSON(`Write Instagram captions for a dance artist promoting their workshop, in the artist's first person, warm and confident.
+Facts: ${JSON.stringify(facts)}
+Hashtags to include on every caption: ${S.profile.hashtags || 'pick 3 to 5 fitting ones'}
+Posts: ${JSON.stringify(posts.map((p) => ({ seq: p.seq, phase: p.phase, date: fmtDay(p.date) })))}
+Reply with only JSON: {"posts": [{"seq", "headline", "caption"}]} with one entry per post. headline is the text on the image, at most 6 words, fitting the phase (for Announcement use the workshop name). caption is 2 to 4 short sentences, a blank line, then the hashtags. Every caption says tickets are at the link in bio. Use only the facts given. Never invent prices, spot counts, sold out claims or guests. Never say spots are limited. Vary the openings. ${NO_DASH}`);
+  const by = new Map((out?.posts || []).map((p) => [Number(p.seq), p]));
+  return posts.map((p) => {
+    const o = by.get(p.seq);
+    if (o?.caption) return { headline: String(o.headline || b.title).slice(0, 60), caption: String(o.caption).slice(0, 2200) };
+    const where = `${facts.date} at ${facts.time}, ${b.venue}, ${b.city}`;
+    const lines = {
+      Announcement: `New workshop. ${b.title}. ${b.about ? b.about.replace(/\.?$/, '.') : ''} ${where}. Tickets at the link in bio.`,
+      'Last chance': `Last chance to join ${b.title}. ${where}. Tickets at the link in bio.`,
+      'Final call': `Today is the day. ${b.title} at ${facts.time}, ${b.venue}. See you on the floor. Tickets at the link in bio.`
+    };
+    return { headline: p.phase === 'Announcement' ? b.title : p.phase === 'Final call' ? `Today at ${facts.time}` : p.phase, caption: `${lines[p.phase] || `${p.phase}. ${b.title}, ${where}. Tickets at the link in bio.`}\n\n${S.profile.hashtags || '#DanceWorkshop'}` };
+  });
+}
+
+/* ---------- poster engine ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const num = (v, d, a, b) => clamp(Number.isFinite(+v) ? +v : d, a, b);
+const hexOk = (h, d) => (/^#[0-9a-f]{6}$/i.test(h || '') ? h : d);
+function normRecipe(r = {}) {
+  const L = r.light || {};
+  const F = r.focus || {};
+  return {
+    name: String(r.name || 'Your look').slice(0, 40),
+    grade: ['duotone', 'tritone', 'warm', 'cool', 'mono', 'natural'].includes(r.grade) ? r.grade : 'natural',
+    shadow: hexOk(r.shadow, '#0f0d0b'), mid: hexOk(r.mid, '#5a4b3a'), highlight: hexOk(r.highlight, '#f3e6cc'), accent: hexOk(r.accent, '#C9A96E'),
+    saturation: num(r.saturation, 1, 0, 2), contrast: num(r.contrast, 1.1, .8, 1.6), brightness: num(r.brightness, 1, .7, 1.3),
+    light: { type: ['spot', 'rim', 'haze', 'none'].includes(L.type) ? L.type : 'none', x: num(L.x, .5, 0, 1), y: num(L.y, .2, 0, 1), color: hexOk(L.color, '#ffffff'), strength: num(L.strength, .4, 0, 1) },
+    backdrop: ['rays', 'bokeh', 'stage', 'smoke', 'none'].includes(r.backdrop) ? r.backdrop : 'none',
+    texture: ['grain', 'halftone', 'none'].includes(r.texture) ? r.texture : 'grain',
+    font: ['bold', 'classic', 'filmi'].includes(r.font) ? r.font : 'bold',
+    focus: { x: num(F.x, .5, 0, 1), y: num(F.y, .3, 0, 1) },
+    regions: (Array.isArray(r.regions) ? r.regions : []).slice(0, 6).map((g) => ({ x: num(g.x, .5, 0, 1), y: num(g.y, .5, 0, 1), r: num(g.r, .15, .03, .7), effect: ['brighten', 'darken', 'tint', 'glow', 'blur'].includes(g.effect) ? g.effect : 'brighten', color: hexOk(g.color, '#ffffff'), strength: num(g.strength, .5, 0, 1) }))
+  };
+}
+const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgba = (h, a) => { const [r, g, b] = rgb(h); return `rgba(${r},${g},${b},${a})`; };
+let seed = 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const FACE = { bold: 'Anton', classic: 'Cormorant Garamond', filmi: 'Rozha One' };
+let fontsReady = null;
+const ensureFonts = () => fontsReady || (fontsReady = Promise.all(['40px Anton', '600 40px "Cormorant Garamond"', '40px "Rozha One"', '600 20px Inter', '400 20px Inter'].map((f) => document.fonts.load(f).catch(() => null))));
+
+function dataToBlob(data) { try { const [h, b64] = data.split(','); const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: (h.match(/data:([^;]+)/) || [])[1] || 'image/jpeg' }); } catch { return undefined; } }
+function loadImg(id) {
+  if (S.imgs[id]) return S.imgs[id];
+  const p = S.photos[id];
+  S.imgs[id] = new Promise((res, rej) => { if (!p) return rej(new Error('photo missing')); const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = p.data; });
+  return S.imgs[id];
+}
+
+function grade(x, w, h, R) {
+  const d = x.getImageData(0, 0, w, h); const p = d.data;
+  const A = rgb(R.shadow), M = rgb(R.mid), B = rgb(R.highlight);
+  const { contrast: con, brightness: br, saturation: sat, grade: g } = R;
+  for (let i = 0; i < p.length; i += 4) {
+    let r = ((p[i] / 255 * br - .5) * con + .5) * 255, gg = ((p[i + 1] / 255 * br - .5) * con + .5) * 255, b = ((p[i + 2] / 255 * br - .5) * con + .5) * 255;
+    const L = clamp((.299 * r + .587 * gg + .114 * b) / 255, 0, 1);
+    if (g === 'duotone' || g === 'tritone') {
+      let t, c0, c1;
+      if (g === 'duotone') { t = L; c0 = A; c1 = B; } else if (L < .5) { t = L * 2; c0 = A; c1 = M; } else { t = (L - .5) * 2; c0 = M; c1 = B; }
+      r = (c0[0] + (c1[0] - c0[0]) * t) * .82 + r * .18; gg = (c0[1] + (c1[1] - c0[1]) * t) * .82 + gg * .18; b = (c0[2] + (c1[2] - c0[2]) * t) * .82 + b * .18;
+    } else if (g === 'warm') { r *= 1.08; b *= .86; } else if (g === 'cool') { r *= .9; b *= 1.1; } else if (g === 'mono') { r = gg = b = L * 255; }
+    const gray = .299 * r + .587 * gg + .114 * b;
+    p[i] = clamp(gray + (r - gray) * sat, 0, 255); p[i + 1] = clamp(gray + (gg - gray) * sat, 0, 255); p[i + 2] = clamp(gray + (b - gray) * sat, 0, 255);
+  }
+  x.putImageData(d, 0, 0);
+}
+
+function wrapLines(x, text, maxW) {
+  const words = String(text).split(/\s+/).filter(Boolean); const lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line); return lines;
+}
+
+/* Draws a banner. text: {kicker, headline, lines[], brand} or null for art only. format: 'post' (4:5) or 'story' (9:16). */
+async function renderBanner({ photoId, recipe, text, pos = 'bottom', format = 'post', scale = 1 }) {
+  await ensureFonts();
+  const img = await loadImg(photoId);
+  const R = normRecipe(recipe);
+  const W = 1080, H = format === 'story' ? 1920 : 1350;
+  const c = document.createElement('canvas'); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.scale(scale, scale);
+  x.fillStyle = R.shadow; x.fillRect(0, 0, W, H);
+  const k = Math.max(W / img.width, H / img.height) * 1.04; const dw = img.width * k, dh = img.height * k;
+  const dx = clamp(W * .5 - R.focus.x * dw, W - dw, 0), dy = clamp(H * (format === 'story' ? .32 : .36) - R.focus.y * dh, H - dh, 0);
+  x.drawImage(img, dx, dy, dw, dh);
+  grade(x, c.width, c.height, R);
+  seed = 7;
+  x.save(); x.globalCompositeOperation = 'screen';
+  const lx = R.light.x * W, ly = R.light.y * H;
+  if (R.backdrop === 'rays') { for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + .1; const g = x.createRadialGradient(lx, ly, 0, lx, ly, H); g.addColorStop(0, rgba(R.highlight, .22)); g.addColorStop(1, rgba(R.highlight, 0)); x.fillStyle = g; x.beginPath(); x.moveTo(lx, ly); x.arc(lx, ly, H * 1.2, a, a + .07); x.closePath(); x.fill(); } }
+  if (R.backdrop === 'bokeh') { for (let i = 0; i < 26; i++) { const bx = rnd() * W, by = rnd() * H * .7, br = 20 + rnd() * 70; const g = x.createRadialGradient(bx, by, 0, bx, by, br); const col = i % 2 ? R.accent : R.highlight; g.addColorStop(0, rgba(col, .05 + rnd() * .2)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = g; x.beginPath(); x.arc(bx, by, br, 0, 7); x.fill(); } }
+  if (R.backdrop === 'stage') { for (const sx of [W * .08, W * .92]) { const g = x.createLinearGradient(sx, 0, W / 2, H * .75); g.addColorStop(0, rgba(R.highlight, .32)); g.addColorStop(1, rgba(R.highlight, 0)); x.fillStyle = g; x.beginPath(); x.moveTo(sx - 30, 0); x.lineTo(sx + 30, 0); x.lineTo(W / 2 + 200, H * .8); x.lineTo(W / 2 - 200, H * .8); x.closePath(); x.fill(); } const f = x.createRadialGradient(W / 2, H * .9, 0, W / 2, H * .9, W * .6); f.addColorStop(0, rgba(R.accent, .25)); f.addColorStop(1, rgba(R.accent, 0)); x.fillStyle = f; x.fillRect(0, H * .6, W, H * .4); }
+  if (R.backdrop === 'smoke') { for (let i = 0; i < 9; i++) { const sx = rnd() * W, sy = H * (.35 + rnd() * .6), sr = 220 + rnd() * 320; const g = x.createRadialGradient(sx, sy, 0, sx, sy, sr); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); } }
+  if (R.light.type === 'spot' || R.light.type === 'haze') { const g = x.createRadialGradient(lx, ly, 0, lx, ly, W * (R.light.type === 'haze' ? .95 : .6)); g.addColorStop(0, rgba(R.light.color, R.light.strength * .75)); g.addColorStop(1, rgba(R.light.color, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  if (R.light.type === 'rim') { const side = R.light.x < .5 ? 0 : W; const g = x.createLinearGradient(side, 0, W / 2, 0); g.addColorStop(0, rgba(R.light.color, R.light.strength * .7)); g.addColorStop(1, rgba(R.light.color, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  x.restore();
+  for (const g of R.regions) {
+    const gx = g.x * W, gy = g.y * H, gr = g.r * W;
+    x.save();
+    if (g.effect === 'blur') { x.beginPath(); x.arc(gx, gy, gr, 0, 7); x.clip(); x.filter = 'blur(10px)'; x.drawImage(c, 0, 0, c.width, c.height, 0, 0, W, H); }
+    else {
+      x.globalCompositeOperation = g.effect === 'darken' ? 'multiply' : g.effect === 'tint' ? 'overlay' : 'screen';
+      const col = g.effect === 'darken' ? '#000000' : g.effect === 'brighten' ? '#ffffff' : g.color;
+      const rg = x.createRadialGradient(gx, gy, 0, gx, gy, gr); rg.addColorStop(0, rgba(col, g.strength * (g.effect === 'darken' ? .7 : .6))); rg.addColorStop(1, rgba(col, 0));
+      x.fillStyle = rg; x.fillRect(0, 0, W, H);
+    }
+    x.restore();
+  }
+  const v = x.createRadialGradient(W / 2, H * .42, H * .3, W / 2, H * .5, H * .78); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+  if (R.texture === 'grain') { x.save(); x.globalAlpha = .07; for (let i = 0; i < 9000; i++) { x.fillStyle = rnd() > .5 ? '#fff' : '#000'; x.fillRect(rnd() * W, rnd() * H, 2, 2); } x.restore(); }
+  if (R.texture === 'halftone') { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgba(0,0,0,.18)'; for (let yy = 0; yy < H; yy += 9) for (let xx = (yy / 9) % 2 ? 4 : 0; xx < W; xx += 9) { x.beginPath(); x.arc(xx, yy, 1.6, 0, 7); x.fill(); } x.restore(); }
+
+  if (text) {
+    const padX = 72, padTop = format === 'story' ? 220 : 72, padBot = format === 'story' ? 300 : 72, maxW = W - padX * 2;
+    const top = pos === 'top';
+    const band = x.createLinearGradient(0, top ? 0 : H, 0, top ? H * .6 : H * .38);
+    band.addColorStop(0, 'rgba(10,9,8,.94)'); band.addColorStop(.45, 'rgba(10,9,8,.7)'); band.addColorStop(1, 'rgba(10,9,8,0)');
+    x.fillStyle = band; x.fillRect(0, 0, W, H);
+    const face = FACE[R.font];
+    const headText = R.font === 'bold' ? String(text.headline || '').toUpperCase() : String(text.headline || '');
+    let size = R.font === 'bold' ? 128 : 100, hl;
+    for (; size >= 56; size -= 6) { x.font = `${R.font === 'classic' ? '600 ' : ''}${size}px "${face}"`; hl = wrapLines(x, headText, maxW); if (hl.length <= 3) break; }
+    const lh = size * (R.font === 'bold' ? 1.0 : 1.04);
+    const info = (text.lines || []).filter(Boolean);
+    const total = 26 + 22 + hl.length * lh + 18 + info.length * 46;
+    let y = top ? padTop + 56 : H - padBot - total;
+    x.textBaseline = 'top';
+    x.fillStyle = R.accent; x.font = '600 26px Inter';
+    if ('letterSpacing' in x) x.letterSpacing = '4px';
+    x.fillText(String(text.kicker || '').toUpperCase(), padX, y); y += 26 + 22;
+    if ('letterSpacing' in x) x.letterSpacing = '0px';
+    x.fillStyle = '#ffffff'; x.font = `${R.font === 'classic' ? '600 ' : ''}${size}px "${face}"`;
+    for (const l of hl) { x.fillText(l, padX, y); y += lh; }
+    y += 18; x.fillStyle = '#F5EEE6'; x.font = '400 34px Inter';
+    for (const l of info) { x.fillText(l, padX, y); y += 46; }
+    if (text.brand) { x.font = '600 22px Inter'; if ('letterSpacing' in x) x.letterSpacing = '4px'; x.fillStyle = '#F5EEE6'; x.fillText(String(text.brand).toUpperCase(), padX, top ? padTop : padTop - 8); if ('letterSpacing' in x) x.letterSpacing = '0px'; }
+  }
+  return c;
+}
+
+const KICK = { Announcement: 'New workshop', 'Song teaser': 'Song teaser', 'What you will learn': 'What you will learn', 'About the artist': 'Your teacher', 'Save your spot': 'Save your spot', 'Last chance': 'Last chance', 'Final call': 'Today' };
+function overlayFor(b, phase = 'Announcement', headline) {
+  const when = `${fmtDay(b.event_date)} · ${fmtTime(b.event_time)}`;
+  return { kicker: KICK[phase] || phase, headline: headline || b.title || 'Your workshop', lines: phase === 'Announcement' ? [when, [b.venue, b.city].filter(Boolean).join(', ')] : [`${b.title} · ${fmtDay(b.event_date)}`, `${fmtTime(b.event_time)} · ${b.venue}, ${b.city}`], brand: S.profile.name };
+}
+const urlCache = new Map();
+async function bannerURL(opts) {
+  const key = JSON.stringify(opts);
+  if (urlCache.has(key)) return urlCache.get(key);
+  const p = renderBanner(opts).then((c) => c.toDataURL('image/jpeg', .88));
+  urlCache.set(key, p);
+  if (urlCache.size > 60) urlCache.delete(urlCache.keys().next().value);
+  return p;
+}
+function bannerImg(opts, alt) {
+  const im = el('img', { alt, loading: 'lazy' });
+  bannerURL(opts).then((u) => { im.src = u; }).catch(() => { im.alt = 'Photo missing'; });
+  return im;
+}
+async function download(opts, filename) {
+  try {
+    const c = await renderBanner({ ...opts, scale: 1 });
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', .92));
+    if (S.dl) { await S.dl.save({ filename, data: blob }); return; }
+    lightbox(c.toDataURL('image/jpeg', .92), 'Press and hold, or right click, to save.');
+  } catch (e) { if (e?.code !== 'cancelled' && e?.code !== 'declined') toast('Download did not go through.'); }
+}
+function lightbox(src, note) {
+  const close = () => { o.remove(); document.removeEventListener('keydown', esc); };
+  const esc = (e) => { if (e.key === 'Escape') close(); };
+  const o = el('div', { class: 'over', role: 'dialog', 'aria-label': 'Banner, full size', onclick: (e) => { if (e.target === o) close(); } },
+    el('img', { src, alt: 'Banner, full size' }), note ? el('p', { class: 'small mute', text: note }) : null,
+    el('button', { class: 'btn', type: 'button', onclick: close, text: 'Close' }));
+  document.addEventListener('keydown', esc); document.body.append(o); o.querySelector('button').focus();
+}
+
+/* ---------- campaign planning ---------- */
+const ROT = ['Song teaser', 'What you will learn', 'About the artist', 'Save your spot'];
+function plan(b, freq, postTime) {
+  let start = todayStr();
+  if (at(start, postTime) < Date.now() + 30 * 6e4) start = addDays(start, 1);
+  if (start > b.event_date) start = b.event_date;
+  const span = Math.max(0, daysBetween(start, b.event_date)); const dates = [];
+  for (let k = 0; k * freq < span; k++) dates.push(addDays(start, k * freq));
+  if (dates.length > 1 && daysBetween(dates[dates.length - 1], b.event_date) <= 1) dates.pop();
+  dates.push(b.event_date);
+  const n = dates.length; let r = 0;
+  const [eh, em] = b.event_time.split(':').map(Number); const early = Math.max(8 * 60, eh * 60 + em - 240);
+  const [ph, pm] = postTime.split(':').map(Number); const evDay = `${pad(Math.floor(Math.min(early, ph * 60 + pm) / 60))}:${pad(Math.min(early, ph * 60 + pm) % 60)}`;
+  return dates.map((date, i) => {
+    const phase = i === 0 ? 'Announcement' : i === n - 1 ? 'Final call' : i === n - 2 ? 'Last chance' : ROT[r++ % ROT.length];
+    const time = date === b.event_date ? evDay : postTime;
+    return { id: uid8(), seq: i + 1, date, time, phase, scheduledAt: at(date, time), status: 'planned' };
+  });
+}
+
+/* Moves posts along as time passes and drops a card in the chat for each change. Returns true if anything changed. */
+async function checkPosts() {
+  const now = Date.now(); let changed = false;
+  for (const c of Object.values(S.campaigns)) {
+    let cc = false;
+    for (const p of c.posts) {
+      const next = c.posts.find((q) => q.seq === p.seq + 1);
+      let kind = null;
+      if (p.status === 'planned' && p.scheduledAt - 864e5 <= now) { p.status = 'awaiting'; kind = 'approval'; }
+      if (p.status === 'awaiting' && p.scheduledAt <= now) { p.status = 'held'; kind = 'held'; }
+      if (p.status === 'approved' && p.scheduledAt <= now) { p.status = 'ready'; kind = 'ready'; }
+      if (p.status === 'held' && (next ? next.scheduledAt : p.scheduledAt + 864e5) <= now) { p.status = 'missed'; }
+      if (kind) { S.chat.push({ id: uid8(), ts: now, role: 'agent', kind, campaignId: c.id, postId: p.id }); changed = true; }
+      if (kind || p.status === 'missed') cc = true;
+    }
+    if (cc) await saveCampaign(c);
+  }
+  if (changed) await saveChat();
+  return changed;
+}
+const waiting = () => Object.values(S.campaigns).flatMap((c) => c.posts.filter((p) => ['awaiting', 'held', 'ready'].includes(p.status)).map((p) => ({ c, p })));
+
+/* ---------- chat logic ---------- */
+const say = (m) => { S.chat.push({ id: uid8(), ts: Date.now(), role: 'agent', kind: 'text', ...m }); };
+const me = (text, extra = {}) => { S.chat.push({ id: uid8(), ts: Date.now(), role: 'me', kind: 'text', text, ...extra }); };
+const active = () => { const s = S.studios[S.profile.activeStudio]; return s && s.stage !== 'done' ? s : null; };
+
+function newStudio(greet = true) {
+  const s = { id: uid8(), stage: 'about', brief: {}, photoId: null, look: '', pos: 'bottom', versions: [], selected: null, final: null, created: Date.now() };
+  S.studios[s.id] = s; S.profile.activeStudio = s.id;
+  if (greet) say({ studioId: s.id, text: 'New workshop campaign. Tell me the title, what it is about, the date and time, the venue and city, and the ticket link.' });
+  return s;
+}
+
+async function work(label, fn) {
+  S.pending = label; S.presets = false; render(true);
+  try { await fn(); } catch (e) { console.error(e); say({ kind: 'error', text: 'Something went wrong there. Try that again.' }); }
+  S.pending = null;
+  await Promise.all([saveChat(), saveProfile(), ...Object.values(S.studios).filter((s) => s.dirty).map((s) => { delete s.dirty; return saveStudio(s); })]);
+  render(true);
+}
+
+async function onText(text) {
+  const t = text.toLowerCase(); me(text);
+  if (/\b(approv\w*|waiting for me|needs? me)\b/.test(t) && !/^(title|the title)/.test(t)) return showApprovals();
+  if (/\b(how is|how's|progress|campaign going|what'?s next|next post)\b/.test(t)) return showProgress();
+  if (/\b(new (workshop|campaign)|another workshop|start (a )?campaign)\b/.test(t) && !(active()?.stage === 'about')) { newStudio(); return; }
+  let s = active();
+  if (!s) {
+    if (text.length < 24 && !/\d/.test(text)) { say({ kind: 'help', text: 'I can start a workshop campaign, show what needs your approval, or tell you what is next. Pick one, or just tell me about your next workshop.' }); return; }
+    s = newStudio(false);
+  }
+  await studioText(s, text);
+}
+
+async function studioText(s, text) {
+  s.dirty = true;
+  if (s.stage === 'about') {
+    s.brief = await parseBrief(text, s.brief);
+    detailsReply(s);
+  } else if (s.stage === 'photo') {
+    say({ studioId: s.id, kind: 'ask-photo', text: 'Add a photo first. Tap the plus button or pick one below.' });
+  } else if (s.stage === 'look' || (s.stage === 'banner' && !s.versions.length)) {
+    s.look = text;
+    const { recipes, note } = await lookRecipes(s, text);
+    const ids = recipes.map((r) => addVersion(s, r, null, text));
+    s.stage = 'banner';
+    say({ studioId: s.id, kind: 'images', versions: ids, text: `${note ? note + ' ' : ''}Here are 2 banners. Tell me what to change, tap Mark up to circle a spot, or use the one you like.` });
+  } else if (s.stage === 'banner') {
+    const base = s.versions.find((v) => v.id === s.selected) || s.versions.at(-1);
+    const { recipe, note } = await editRecipe(s, base.recipe, text);
+    const id = addVersion(s, recipe, base.id, text);
+    say({ studioId: s.id, kind: 'images', versions: [id], text: `${note ? note + ' ' : ''}Version ${s.versions.length}, built on version ${base.n}.` });
+  } else if (s.stage === 'schedule') {
+    say({ studioId: s.id, text: 'Pick how often to post above and start the campaign, or tap Back to banners.' });
+  }
+}
+function addVersion(s, recipe, parent, prompt) {
+  const v = { id: uid8(), n: s.versions.length + 1, recipe, parent, prompt };
+  s.versions.push(v); s.selected = v.id; return v.id;
+}
+function detailsReply(s) {
+  const m = missing(s.brief);
+  say({ studioId: s.id, kind: 'details', text: m.length ? `Here is what I have. I still need the ${m.map((k) => LABEL[k].toLowerCase()).join(', ')}.${m.includes('ticket_url') ? ' Paste the ticket link.' : ''}` : 'Here is what I have.' });
+  if (!m.length) {
+    s.stage = s.photoId ? 'look' : 'photo';
+    if (s.photoId) say({ studioId: s.id, kind: 'ask-look', text: 'How do you want the banner to look? Describe a mood, or name the film and song whose look you want.' });
+    else say({ studioId: s.id, kind: 'ask-photo', text: 'Got everything. Now add the photo you want on the banner. A clear face and the pose you want works best.' });
+  }
+}
+function lookChips(b) {
+  return b.movie ? [`The mood of ${b.movie}${b.song ? `, ${b.song}` : ''}`, `${b.movie} at night with neon light`, 'Black and white with one spotlight'] : ['Neon night in the city', 'Warm golden festival light', 'Black and white with one spotlight'];
+}
+function showApprovals() {
+  const list = waiting();
+  if (!list.length) { const next = Object.values(S.campaigns).flatMap((c) => c.posts.filter((p) => ['planned', 'approved'].includes(p.status))).sort((a, b) => a.scheduledAt - b.scheduledAt)[0]; say({ kind: 'text', text: next ? `Nothing needs you right now. The next post is ${fmtWhen(next.scheduledAt)}.` : 'Nothing needs you right now.' }); return; }
+  say({ kind: 'list', text: list.length === 1 ? '1 post needs you.' : `${list.length} posts need you.`, refs: list.map(({ c, p }) => [c.id, p.id]) });
+}
+function showProgress() {
+  const cs = Object.values(S.campaigns).filter((c) => c.posts.some((p) => !['posted', 'skipped', 'missed'].includes(p.status)));
+  if (!cs.length) { say({ text: 'No campaign is running. Tell me about your next workshop and I will set one up.' }); return; }
+  say({ kind: 'progress', text: 'Here is where your campaigns stand.', campaigns: cs.map((c) => c.id) });
+}
+
+async function startCampaign(s, freq, postTime) {
+  const v = s.versions.find((x) => x.id === s.final);
+  const c = { id: uid8(), title: s.brief.title, brief: s.brief, photoId: s.photoId, recipe: v.recipe, pos: s.pos, freq, postTime, created: Date.now(), posts: plan(s.brief, freq, postTime) };
+  const caps = await writeCaptions(c, c.posts);
+  c.posts.forEach((p, i) => Object.assign(p, caps[i]));
+  S.campaigns[c.id] = c; await saveCampaign(c);
+  s.stage = 'done'; s.campaignId = c.id; s.dirty = true; S.profile.activeStudio = null;
+  say({ studioId: s.id, kind: 'done', campaignId: c.id, text: `Your campaign is set with ${c.posts.length} posts. I will bring each one here for approval a day before it goes out, and remind you when it is time to post.` });
+  await checkPosts();
+}
+
+/* ---------- rendering ---------- */
+let route = (location.hash || '#home').slice(1);
+/* A screen opened from inside another screen gets a back button. A screen opened from the tab bar is a top level tab and does not. */
+let viaTab = false;
+document.addEventListener('click', (e) => { if (e.target.closest('.tabs a')) viaTab = true; }, true);
+const navStack = [];
+window.addEventListener('hashchange', () => {
+  const next = (location.hash || '#home').slice(1);
+  if (viaTab) navStack.length = 0; else if (navStack.at(-1) === next) navStack.pop(); else if (next !== route) navStack.push(route);
+  S.back = navStack.at(-1) || null; viaTab = false; route = next; S.presets = false; render(true); window.scrollTo(0, 0); });
+
+function render(scrollBottom) {
+  const view = $('#view');
+  const tab = route.startsWith('campaign') ? 'campaigns' : ['photos', 'profile', 'chat'].includes(route) ? route : 'home';
+  document.querySelectorAll('.tabs a').forEach((a) => { if (a.dataset.t === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const w = waiting().length;
+  document.querySelectorAll('.tabs .badge').forEach((b) => b.remove());
+  if (w) document.querySelector('.tabs a[data-t=home]').append(el('span', { class: 'badge', text: String(w) }));
+  const s = active();
+  $('#status').textContent = !S.ready ? 'Loading your work' : w ? `${w} waiting for you` : s ? `Working on ${s.brief.title || 'a new workshop'}` : 'Your PR agent for workshops';
+  const rb = $('#reviewBtn'); rb.hidden = !w || tab === 'home'; rb.onclick = () => { location.hash = '#home'; };
+  if (!S.ready) { view.replaceChildren(el('p', { class: 'mute', text: 'Loading your campaigns' })); return; }
+  const keep = window.scrollY;
+  const gate = !S.auth?.user && !S.skipSignin;
+  $('#dock').hidden = Boolean(gate); document.querySelector('header.top').hidden = Boolean(gate);
+  if (gate) { $('#comp').replaceChildren(); $('#ctrl').replaceChildren(); view.replaceChildren(signinView()); return; }
+  $('#backSlot').replaceChildren(...[tab === 'home' ? null : backBtn(tab === 'chat' ? 'home' : route.startsWith('campaign-') ? 'campaigns' : null)].filter(Boolean));
+  if (tab === 'chat') { view.replaceChildren(chatView()); $('#comp').replaceChildren(composer(s)); $('#ctrl').replaceChildren(controls(s)); }
+  else {
+    $('#comp').replaceChildren(); $('#ctrl').replaceChildren();
+    view.replaceChildren(tab === 'home' ? homeView() : tab === 'campaigns' ? (route.startsWith('campaign-') ? campaignView(route.slice(9)) : campaignsView()) : tab === 'photos' ? photosView() : profileView());
+  }
+  document.querySelector('.sheet')?.remove();
+  if (S.presets && tab === 'chat') document.body.append(presetSheet());
+  if (tab === 'chat' && scrollBottom) requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); else window.scrollTo(0, keep);
+}
+
+const PRESETS = [
+  { label: 'New workshop campaign', hint: 'We make the banner together', run: () => { me('New workshop campaign'); newStudio(); } },
+  { label: 'What needs my approval?', hint: 'Posts waiting for you', run: () => { me('What needs my approval?'); showApprovals(); } },
+  { label: "What's next?", hint: 'Where your campaigns stand', run: () => { me("What's next?"); showProgress(); } },
+  { label: 'Add photos of me', hint: 'For future banners', run: () => { location.hash = '#photos'; } }
+];
+function runPreset(p) { if (p.label.startsWith('Add')) { p.run(); return; } work('Thinking', async () => p.run()); }
+function presetSheet() {
+  return el('div', { class: 'sheet', role: 'dialog', 'aria-label': 'Presets' },
+    el('div', { class: 'row' }, el('b', { class: 'grow', text: 'Presets' }), el('button', { class: 'ib', type: 'button', 'aria-label': 'Close presets', onclick: () => { S.presets = false; render(); }, text: '×' })),
+    el('div', { class: 'plist' }, PRESETS.map((p) => el('button', { class: 'preset', type: 'button', onclick: () => runPreset(p) }, el('b', { text: p.label }), el('span', { class: 'small mute', text: p.hint })))));
+}
+
+function lastIdOf(studioId, kind) { for (let i = S.chat.length - 1; i >= 0; i--) { const m = S.chat[i]; if (m.studioId === studioId && m.kind === kind) return m.id; } return null; }
+
+function chatView() {
+  const th = el('div', { class: 'thread' });
+  if (!S.ai) th.append(el('p', { class: 'note', text: 'AI is off, so I use simple rules. Whoever runs this site can turn it on by adding an Anthropic API key in Netlify.' }));
+  for (const m of S.chat) th.append(msgView(m));
+  if (S.pending) th.append(el('div', { class: 'msg' }, el('span', { class: 'dot' }), el('div', { class: 'ab' }, el('p', { class: 'mute', text: S.pending }), el('div', { class: 'typing', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')))));
+  return th;
+}
+function agent(m, ...kids) { return el('div', { class: `msg ${m.kind === 'error' ? 'err' : ''}` }, el('span', { class: 'dot', 'aria-hidden': 'true' }), el('div', { class: 'ab' }, m.text ? el('p', { text: m.text }) : null, ...kids)); }
+
+function msgView(m) {
+  if (m.role === 'me') {
+    if (m.kind === 'photo') return el('div', { class: 'msg me' }, el('img', { class: 'mphoto', src: S.photos[m.photoId]?.data || '', alt: 'Your photo' }));
+    if (m.kind === 'markup') return el('div', { class: 'msg me col' }, m.thumb ? el('img', { class: 'mphoto', src: m.thumb, alt: 'Your markup' }) : null, el('p', { class: 'bub', text: m.text }));
+    return el('div', { class: 'msg me' }, el('p', { class: 'bub', text: m.text }));
+  }
+  const s = m.studioId ? S.studios[m.studioId] : null;
+  const live = s && s.stage !== 'done' && S.profile.activeStudio === s.id;
+  const latest = live && lastIdOf(s.id, m.kind) === m.id;
+  switch (m.kind) {
+    case 'welcome': case 'help': return agent(m, m === S.chat.at(-1) ? el('div', { class: 'chips' }, PRESETS.map((p) => el('button', { class: 'chip', type: 'button', onclick: () => runPreset(p), text: p.label }))) : null);
+    case 'details': return agent(m, s ? detailsCard(s, latest) : null);
+    case 'ask-photo': return agent(m, latest && ['photo', 'look'].includes(s.stage) ? photoPicker(s) : null);
+    case 'ask-look': return agent(m, latest && s.stage === 'look' ? el('div', { class: 'chips' }, lookChips(s.brief).map((t) => el('button', { class: 'chip', type: 'button', onclick: () => work('Designing 2 banners', () => onText(t)), text: t }))) : null);
+    case 'images': return agent(m, s ? el('div', { class: `vers ${m.versions.length === 1 ? 'one' : ''}` }, m.versions.map((id) => versionCard(s, id, live))) : null);
+    case 'plan': return agent(m, latest && s.stage === 'schedule' ? planCard(s) : null);
+    case 'done': return agent(m, el('a', { class: 'btn sm', href: `#campaign-${m.campaignId}`, text: 'Open campaign' }));
+    case 'list': return agent(m, ...(m.refs || []).map(([cid, pid]) => postCard(S.campaigns[cid], pid)).filter(Boolean));
+    case 'progress': return agent(m, ...(m.campaigns || []).map((id) => S.campaigns[id]).filter(Boolean).map(progressCard));
+    case 'approval': case 'held': case 'ready': {
+      const c = S.campaigns[m.campaignId]; const p = c?.posts.find((x) => x.id === m.postId); if (!p) return el('span');
+      const text = { approval: `Post ${p.seq} for ${c.title} is ready for your review. It goes out ${fmtWhen(p.scheduledAt)}.`, held: `Post ${p.seq} for ${c.title} missed its time because it was not approved. ${igOn() ? 'Post it now, or skip it.' : 'Approve it to post it now, or skip it.'}`, ready: igOn() ? `Time to post ${p.seq} for ${c.title}. Pick Feed, Story or both, then tap Post it.` : `Time to post ${p.seq} for ${c.title}. Download the image, copy the caption, post it on Instagram, then mark it posted.` }[m.kind];
+      return agent({ ...m, text }, postCard(c, p.id));
+    }
+    default: return agent(m);
+  }
+}
+
+function detailsCard(s, latest) {
+  const b = s.brief; const miss = missing(b);
+  if (S.editing === s.id && latest) {
+    const ins = {};
+    const f = el('form', { class: 'card stack dform', onsubmit: (e) => {
+      e.preventDefault();
+      for (const [k, i] of Object.entries(ins)) b[k] = i.value.trim() || null;
+      if (b.ticket_url && !/^https?:\/\//.test(b.ticket_url)) b.ticket_url = 'https://' + b.ticket_url;
+      S.editing = null;
+      work('Saving', async () => { me('Updated the details.'); s.dirty = true; if (s.stage === 'about') detailsReply(s); else say({ studioId: s.id, kind: 'details', text: 'Updated. The banners now show the new details.' }); });
+    } });
+    for (const k of BRIEF_KEYS) {
+      const type = { event_date: 'date', event_time: 'time', ticket_url: 'url' }[k] || 'text';
+      const i = k === 'about' ? el('textarea', { id: `f-${k}`, rows: 3, value: b[k] || '' }) : el('input', { id: `f-${k}`, type, value: b[k] || '', class: miss.includes(k) ? 'miss' : '', placeholder: k === 'ticket_url' ? 'https://' : '' });
+      ins[k] = i; f.append(el('div', {}, el('label', { class: 'l', for: `f-${k}`, text: REQUIRED.includes(k) ? LABEL[k] : `${LABEL[k]} (optional)` }), i));
+    }
+    f.append(el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: () => { S.editing = null; render(); }, text: 'Cancel' }), el('button', { class: 'btn pri grow', type: 'submit', text: 'Save details' })));
+    return f;
+  }
+  const rows = BRIEF_KEYS.filter((k) => b[k] || REQUIRED.includes(k)).map((k) => {
+    const v = b[k] ? (k === 'event_date' && isDay(b[k]) ? fmtDay(b[k]) : k === 'event_time' && isTime(b[k]) ? fmtTime(b[k]) : b[k]) : null;
+    return el('div', { class: 'drow' }, el('span', { class: 'mute', text: LABEL[k] }), v && !miss.includes(k) ? el('span', { text: v }) : el('span', { class: 'tag', text: v ? `Check ${v}` : 'Missing' }));
+  });
+  return el('div', { class: 'card' }, rows, latest ? el('button', { class: 'btn sm', type: 'button', style: 'margin-top:10px', onclick: () => { S.editing = s.id; render(); }, text: 'Edit details' }) : null);
+}
+
+function photoPicker(s) {
+  const ps = Object.values(S.photos).sort((a, b) => b.created - a.created).slice(0, 7);
+  return el('div', { class: 'pics' },
+    el('button', { class: 'pic add', type: 'button', 'aria-label': 'Add a photo', onclick: () => pickFile((p) => usePhoto(s, p.id)) }, icon('plus')),
+    ps.map((p) => el('button', { class: 'pic', type: 'button', 'aria-label': 'Use this photo', onclick: () => usePhoto(s, p.id) }, el('img', { src: p.data, alt: '' }))));
+}
+function usePhoto(s, id) {
+  work('Saving your photo', async () => {
+    s.photoId = id; s.dirty = true; me('', { kind: 'photo', photoId: id });
+    if (s.versions.length) { s.stage = 'look'; say({ studioId: s.id, text: 'New photo saved. Tell me the look and I will make fresh banners from it.' }); return; }
+    s.stage = 'look';
+    say({ studioId: s.id, kind: 'ask-look', text: 'How do you want the banner to look? Describe a mood, or name the film and song whose look you want. Your face stays exactly as it is in the photo.' });
+  });
+}
+
+function pickFile(then) {
+  const i = el('input', { type: 'file', accept: 'image/*', hidden: true });
+  i.addEventListener('change', async () => {
+    const f = i.files?.[0]; i.remove(); if (!f) return;
+    try { const p = await addPhoto(f); then?.(p); } catch { toast('That photo could not be read. Try a JPEG or PNG.'); }
+  });
+  document.body.append(i); i.click();
+}
+async function addPhoto(file) {
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+  let max = 1000, q = .84, data;
+  do {
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = el('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    data = c.toDataURL('image/jpeg', q); max -= 140; q -= .06;
+  } while (data.length > 215000 && max > 400);
+  URL.revokeObjectURL(url);
+  const p = { id: uid8(), data, created: Date.now() };
+  S.photos[p.id] = p; await store.put('photos', p.id, p);
+  return p;
+}
+
+function versionCard(s, id, live) {
+  const v = s.versions.find((x) => x.id === id); if (!v) return null;
+  const parent = v.parent ? s.versions.find((x) => x.id === v.parent) : null;
+  const can = live && ['banner', 'look'].includes(s.stage) && !S.pending;
+  const opts = (fmt = 'post') => ({ photoId: s.photoId, recipe: v.recipe, text: S.showText ? overlayFor(s.brief) : null, pos: s.pos, format: fmt });
+  const menu = el('details', { class: 'menu' }, el('summary', { class: 'btn sm', 'aria-label': `Download version ${v.n}` }, icon('dl')));
+  menu.append(el('div', { class: 'row wrapr', style: 'margin-top:6px' },
+    el('button', { class: 'btn sm', type: 'button', onclick: () => download({ ...opts('post'), text: overlayFor(s.brief) }, `banner-v${v.n}-post.jpg`), text: 'Post 4:5' }),
+    el('button', { class: 'btn sm', type: 'button', onclick: () => download({ ...opts('story'), text: overlayFor(s.brief) }, `banner-v${v.n}-story.jpg`), text: 'Story 9:16' }),
+    el('button', { class: 'btn sm', type: 'button', onclick: () => download({ ...opts('post'), text: null }, `banner-v${v.n}-art.jpg`), text: 'Art only' })));
+  return el('figure', { class: `ver ${live && s.selected === v.id ? 'sel' : ''}` },
+    el('button', { class: 'vimg', type: 'button', 'aria-label': `View version ${v.n} full size`, onclick: async () => lightbox(await bannerURL({ ...opts(), scale: 1 })) }, bannerImg({ ...opts(), scale: .5 }, `Banner version ${v.n}`)),
+    el('figcaption', {},
+      el('div', { class: 'row' }, el('b', { class: 'grow', text: `Version ${v.n}` }), s.final === v.id ? el('span', { class: 'pill posted', text: 'Chosen' }) : null),
+      el('span', { class: 'mute', text: parent ? `From version ${parent.n}, ${v.prompt}` : v.recipe.name }),
+      el('div', { class: 'row wrapr' },
+        can ? el('button', { class: 'btn sm pri', type: 'button', onclick: () => work('Saving', async () => { s.final = v.id; s.selected = v.id; s.stage = 'schedule'; s.dirty = true; me(`Use version ${v.n}.`); say({ studioId: s.id, kind: 'plan', text: `Version ${v.n} it is. How often should I schedule posts until the workshop on ${fmtDay(s.brief.event_date)}? You approve every post first.` }); }), text: 'Use this' }) : null,
+        can ? el('button', { class: 'btn sm', type: 'button', onclick: () => openMarkup(s, v), text: 'Mark up' }) : null,
+        can ? el('button', { class: 'btn sm', type: 'button', onclick: () => { s.selected = v.id; s.dirty = true; saveStudio(s); render(); $('#msg')?.focus(); }, text: 'Edit' }) : null,
+        menu)));
+}
+
+function openMarkup(s, v) {
+  const strokes = []; let cur = null;
+  const im = el('img', { alt: `Version ${v.n}` });
+  bannerURL({ photoId: s.photoId, recipe: v.recipe, text: null, pos: s.pos, format: 'post', scale: .6 }).then((u) => { im.src = u; });
+  const cv = el('canvas', { 'aria-label': 'Draw on the banner to mark the spot' });
+  const note = el('input', { type: 'text', id: 'mk-note', placeholder: 'What should change here?', 'aria-label': 'What should change here' });
+  const redraw = () => { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#FF2A2A'; x.lineWidth = 5; for (const st of strokes) { x.beginPath(); st.forEach(([a, b], i) => (i ? x.lineTo(a * cv.width, b * cv.height) : x.moveTo(a * cv.width, b * cv.height))); x.stroke(); } };
+  const fit = () => { cv.width = im.clientWidth; cv.height = im.clientHeight; cv.style.left = im.offsetLeft + 'px'; cv.style.top = im.offsetTop + 'px'; redraw(); };
+  im.addEventListener('load', fit); window.addEventListener('resize', fit);
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]; };
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); cur = [pt(e)]; strokes.push(cur); redraw(); });
+  cv.addEventListener('pointermove', (e) => { if (cur) { cur.push(pt(e)); redraw(); } });
+  cv.addEventListener('pointerup', () => { cur = null; });
+  const close = () => { window.removeEventListener('resize', fit); box.remove(); };
+  const send = () => {
+    if (!strokes.length) { toast('Circle or sketch the spot first.'); return; }
+    const all = strokes.flat(); const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    const region = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, r: Math.max(.06, Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) * 1.25) / 2) };
+    const thumb = (() => { const t = el('canvas'); t.width = 200; t.height = 250; const x = t.getContext('2d'); try { x.drawImage(im, 0, 0, 200, 250); x.drawImage(cv, 0, 0, 200, 250); return t.toDataURL('image/jpeg', .7); } catch { return null; } })();
+    const ask = note.value.trim() || 'Make this spot stand out';
+    close();
+    work('Editing the marked spot', async () => {
+      me(ask, { kind: 'markup', thumb });
+      s.selected = v.id; s.dirty = true;
+      const { recipe, note: n } = await editRecipe(s, v.recipe, ask, region);
+      const id = addVersion(s, recipe, v.id, ask);
+      say({ studioId: s.id, kind: 'images', versions: [id], text: `${n ? n + ' ' : ''}Version ${s.versions.length}, built on version ${v.n}.` });
+    });
+  };
+  const box = el('div', { class: 'mk', role: 'dialog', 'aria-label': `Mark up version ${v.n}` },
+    el('div', { class: 'row' }, el('button', { class: 'btn sm', type: 'button', onclick: close, text: 'Cancel' }), el('b', { class: 'grow', style: 'text-align:center', text: `Mark up version ${v.n}` }), el('button', { class: 'btn sm', type: 'button', onclick: () => { strokes.pop(); redraw(); }, text: 'Undo' })),
+    el('p', { class: 'small mute', style: 'text-align:center', text: 'Circle or sketch the spot, then say what should change there.' }),
+    el('div', { class: 'mkstage' }, im, cv),
+    el('div', { class: 'row' }, note, el('button', { class: 'ib send', type: 'button', 'aria-label': 'Send', onclick: send }, icon('send'))));
+  document.body.append(box);
+}
+
+function planCard(s) {
+  let freq = S.profile.frequency || 3, time = S.profile.postTime || '18:00';
+  const list = el('div'); const sum = el('p', { class: 'small mute' });
+  const draw = () => { const ps = plan(s.brief, freq, time); sum.textContent = `${ps.length} posts. Each one waits for your approval.`; list.replaceChildren(...ps.map((p) => el('div', { class: 'drow' }, el('span', { text: p.phase }), el('span', { class: 'mute', text: `${fmtDay(p.date)} · ${fmtTime(p.time)}` })))); };
+  const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Post every' });
+  const drawSeg = () => seg.replaceChildren(...[2, 3, 5, 7].map((n) => el('button', { type: 'button', 'aria-pressed': String(freq === n), onclick: () => { freq = n; drawSeg(); draw(); }, text: `${n} days` })));
+  const ti = el('input', { type: 'time', id: 'plan-time', value: time }); ti.addEventListener('change', () => { if (isTime(ti.value)) { time = ti.value; draw(); } });
+  drawSeg(); draw();
+  return el('div', { class: 'card stack' }, el('span', { class: 'l', text: 'Post every' }), seg,
+    el('div', {}, el('label', { class: 'l', for: 'plan-time', text: 'Post time' }), ti), sum, list,
+    el('div', { class: 'row' },
+      el('button', { class: 'btn', type: 'button', onclick: () => work('Opening banners', async () => { s.stage = 'banner'; s.final = null; s.dirty = true; say({ studioId: s.id, text: 'Back to banners. Tell me what to change.' }); }), text: 'Back to banners' }),
+      el('button', { class: 'btn pri grow', type: 'button', onclick: () => work('Writing captions for every post', () => startCampaign(s, freq, time)), text: 'Start campaign' })));
+}
+
+/* ---------- Instagram: sign in and Post it ---------- */
+const igOn = () => Boolean(S.auth?.instagram);
+const signedIn = () => Boolean(S.auth?.user);
+const FORMATS = [['feed', 'Feed', 'feed'], ['story', 'Story', 'story']];
+const fmtsOf = (p) => (p.formats?.length ? p.formats : ['feed']);
+const openPost = (p) => !['posted', 'skipped', 'missed'].includes(p.status);
+
+/* Signs in when the site is ready for it. Otherwise says plainly what is missing. */
+function startSignIn() {
+  if (igOn()) return window.encore.signIn();
+  const miss = (S.auth?.missing || []).filter((k) => k !== 'ANTHROPIC_API_KEY');
+  const text = !S.auth
+    ? 'You are looking at the page on its own. Sign in needs the small server functions that run when this repo is deployed on Netlify. Deploy it, then sign in from the Netlify address.'
+    : `Instagram sign in is not switched on for this site yet. In Netlify, open Site configuration, then Environment variables, add ${miss.join(', ')}, then trigger a new deploy. The README in netlify-site shows where each value comes from.`;
+  const close = () => { scrim.remove(); box.remove(); };
+  const scrim = el('div', { style: 'position:fixed;inset:0;z-index:34;background:rgba(0,0,0,.32)', onclick: close });
+  const box = el('div', { class: 'sheet', role: 'dialog', 'aria-label': 'Sign in is not set up yet', style: 'z-index:35;bottom:auto;top:50%;transform:translate(-50%,-50%)' },
+    el('div', { class: 'stack' },
+      el('div', { class: 'igrow' }, el('span', { class: 'igav' }, icon('insta')), el('b', { class: 'grow', style: 'font-size:17px', text: 'Almost there' }), el('button', { class: 'ib', type: 'button', 'aria-label': 'Close', onclick: close, text: '×' })),
+      el('p', { class: 'small mute', text }),
+      el('button', { class: 'btn block', type: 'button', onclick: close, text: 'OK' })));
+  document.body.append(scrim, box);
+  box.querySelector('.btn').focus();
+}
+
+function signinView() {
+  return el('div', { class: 'signin' },
+    el('div', { class: 'mark', 'aria-hidden': 'true' }, el('i')),
+    el('h1', { text: 'Encore' }),
+    el('p', { class: 'mute', style: 'font-size:17px', text: 'Your PR agent for dance workshops.' }),
+    el('ul', {}, ['Banners made from your own photo', 'A countdown of posts to your event', 'Post to Instagram in one tap'].map((t) => el('li', {}, icon('check'), t))),
+    el('button', { class: 'btn pri block', type: 'button', onclick: () => startSignIn() }, icon('insta'), 'Sign in with Instagram'),
+    el('p', { class: 'small mute', style: 'text-align:center', text: 'Use a Creator or Business account. You sign in on Instagram, so Encore never sees your password.' }),
+    el('button', { class: 'linkbtn', type: 'button', onclick: () => { S.skipSignin = true; try { sessionStorage.setItem('encore:skip-signin', '1'); } catch { /* fine */ } if (route !== 'home') location.hash = '#home'; else render(); }, text: 'Look around first' }));
+}
+
+/* Feed and Story chips. Any mix, at least one. Saved on the post. */
+function fmtPicker(c, p) {
+  const chosen = new Set(fmtsOf(p));
+  const wrap = el('div', { class: 'fmts', role: 'group', 'aria-label': 'Post as' });
+  const draw = () => wrap.replaceChildren(el('span', { class: 'small mute', style: 'margin-right:2px', text: 'Post as' }), ...FORMATS.map(([k, label, ic]) => el('button', {
+    class: 'fmt', type: 'button', 'aria-pressed': String(chosen.has(k)),
+    onclick: () => { if (chosen.has(k) && chosen.size === 1) { toast('Pick at least one'); return; } if (chosen.has(k)) chosen.delete(k); else chosen.add(k); p.formats = FORMATS.map((f) => f[0]).filter((x) => chosen.has(x)); saveCampaign(c); draw(); }
+  }, icon(ic), label)));
+  draw();
+  return wrap;
+}
+
+function liveLinks(p) {
+  const r = p.results || {};
+  const rows = FORMATS.filter(([k]) => r[k]).map(([k, label]) => [label, r[k].permalink, k === 'story']);
+  if (!rows.length && p.status === 'posted' && p.permalink) rows.push(['Feed', p.permalink, false]);
+  if (!rows.length) return null;
+  return el('div', { class: 'lives' }, rows.map(([label, link, story]) => {
+    const kids = [el('span', { class: 'ok', 'aria-hidden': 'true' }, icon('check')), `${label === 'Feed' ? 'Feed post' : label} is live${story ? ' for 24 hours' : ''}`];
+    return link ? el('a', { class: 'live', href: link, target: '_blank', rel: 'noopener' }, ...kids, icon('ext')) : el('div', { class: 'live' }, ...kids);
+  }));
+}
+
+function signInSheet() {
+  const close = () => { scrim.remove(); box.remove(); };
+  const scrim = el('div', { style: 'position:fixed;inset:0;z-index:34;background:rgba(0,0,0,.32)', onclick: close });
+  const box = el('div', { class: 'sheet', role: 'dialog', 'aria-label': 'Sign in with Instagram', style: 'z-index:35;bottom:auto;top:50%;transform:translate(-50%,-50%)' },
+    el('div', { class: 'stack' },
+      el('div', { class: 'igrow' }, el('span', { class: 'igav' }, icon('insta')), el('b', { class: 'grow', style: 'font-size:17px', text: 'Sign in with Instagram to post' }), el('button', { class: 'ib', type: 'button', 'aria-label': 'Close', onclick: close, text: '×' })),
+      el('p', { class: 'small mute', text: 'Use a Creator or Business account. You sign in on Instagram, so Encore never sees your password. Your work here stays where it is.' }),
+      el('button', { class: 'btn pri block', type: 'button', onclick: () => window.encore.signIn() }, icon('insta'), 'Sign in with Instagram')));
+  document.body.append(scrim, box);
+  box.querySelector('.btn').focus();
+}
+
+/* Publishes the post now in each format picked. Formats already live are skipped, so a retry only sends what is left. */
+async function postIt(c, p, btn) {
+  if (!signedIn()) return signInSheet();
+  if (btn) { btn.disabled = true; btn.textContent = 'Posting'; }
+  p.results = p.results || {};
+  try {
+    for (const k of fmtsOf(p)) {
+      if (p.results[k]) continue;
+      const cv = await renderBanner({ ...postOpts(c, p, k === 'story' ? 'story' : 'post'), scale: 1 });
+      const blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', .9));
+      const out = await window.encore.publish({ kind: k, blob, caption: p.caption });
+      p.results[k] = { permalink: out.permalink || null, mediaId: out.mediaId, at: Date.now() };
+      await saveCampaign(c);
+    }
+    p.status = 'posted'; p.postedAt = Date.now(); p.permalink = p.results.feed?.permalink || null;
+    await saveCampaign(c); await checkPosts();
+    toast('Live on Instagram');
+  } catch (e) {
+    if (e.status === 401) { S.auth.user = null; toast('Your Instagram sign in expired. Sign in again.'); }
+    else toast(e.message || 'Instagram did not take the post.');
+  }
+  render();
+}
+
+const STATUS = { planned: 'Scheduled', awaiting: 'Needs approval', approved: 'Approved', ready: 'Time to post', held: 'Held', missed: 'Missed', posted: 'Posted', skipped: 'Skipped' };
+const pill = (st) => el('span', { class: `pill ${st}`, text: STATUS[st] || st });
+const postOpts = (c, p, fmt = 'post', scale = 1) => ({ photoId: c.photoId, recipe: c.recipe, text: overlayFor(c.brief, p.phase, p.headline), pos: c.pos, format: fmt, scale });
+
+async function setPost(c, p, status, msg) {
+  p.status = status; if (status === 'posted') p.postedAt = Date.now();
+  await saveCampaign(c); await checkPosts();
+  if (msg) toast(msg);
+  render();
+}
+async function copyCaption(p) { try { await navigator.clipboard.writeText(p.caption); toast('Caption copied'); } catch { toast('Copy did not work here. Select the caption text instead.'); } }
+
+function postActions(c, p) {
+  const b = [];
+  const ig = igOn(), due = ['ready', 'held'].includes(p.status);
+  const approve = (pri) => el('button', { class: `btn sm ${pri ? 'pri' : ''}`, type: 'button', onclick: () => setPost(c, p, p.scheduledAt <= Date.now() ? 'ready' : 'approved', 'Approved'), text: 'Approve' });
+  if (['awaiting', 'planned'].includes(p.status) || (p.status === 'held' && !ig)) b.push(approve(true));
+  if (ig && openPost(p)) b.push(el('button', { class: `btn sm ${due ? 'pri' : ''}`, type: 'button', onclick: (e) => postIt(c, p, e.currentTarget) }, icon('insta'), due ? 'Post it' : 'Post now'));
+  if (!ig && (p.status === 'ready' || p.status === 'approved')) b.push(el('button', { class: 'btn sm pri', type: 'button', onclick: () => setPost(c, p, 'posted', 'Marked as posted'), text: 'Mark posted' }));
+  if (ig && p.status === 'ready') b.push(el('button', { class: 'btn sm', type: 'button', onclick: () => setPost(c, p, 'posted', 'Marked as posted'), text: 'I posted it myself' }));
+  if (!['posted', 'skipped'].includes(p.status)) b.push(el('button', { class: 'btn sm', type: 'button', onclick: () => setPost(c, p, 'skipped', 'Skipped'), text: 'Skip' }));
+  if (p.status === 'skipped' || p.status === 'missed') b.push(el('button', { class: 'btn sm', type: 'button', onclick: () => setPost(c, p, 'approved', 'Back on the schedule'), text: 'Restore' }));
+  return b;
+}
+function postCard(c, pid) {
+  const p = c?.posts.find((x) => x.id === pid); if (!p) return null;
+  return el('div', { class: 'postc' },
+    el('button', { class: 'pthumb', type: 'button', 'aria-label': `View post ${p.seq} full size`, onclick: async () => lightbox(await bannerURL(postOpts(c, p))) }, bannerImg(postOpts(c, p, 'post', .3), '')),
+    el('div', { class: 'pbody' },
+      el('div', { class: 'row' }, el('b', { class: 'grow', text: `Post ${p.seq} · ${p.phase}` }), pill(p.status)),
+      el('span', { class: 'small mute', text: fmtWhen(p.scheduledAt) }),
+      p.status === 'posted' ? liveLinks(p) : el('p', { class: 'snip', text: p.caption }),
+      igOn() && openPost(p) ? fmtPicker(c, p) : null,
+      el('div', { class: 'row wrapr' }, ...postActions(c, p),
+        p.status === 'ready' && !igOn() ? el('button', { class: 'btn sm', type: 'button', onclick: () => download(postOpts(c, p), `${c.title}-post-${p.seq}.jpg`.replace(/[^\w.-]+/g, '-')) }, icon('dl'), 'Image') : null,
+        p.status === 'ready' && !igOn() ? el('button', { class: 'btn sm', type: 'button', onclick: () => copyCaption(p) }, icon('copy'), 'Caption') : null,
+        el('a', { class: 'btn sm', href: `#campaign-${c.id}`, text: 'Open' }))));
+}
+function progressCard(c) {
+  const done = c.posts.filter((p) => p.status === 'posted').length;
+  const next = c.posts.find((p) => ['planned', 'awaiting', 'approved', 'ready', 'held'].includes(p.status));
+  return el('a', { class: 'card stack', href: `#campaign-${c.id}`, style: 'color:inherit;text-decoration:none' },
+    el('div', { class: 'row' }, el('b', { class: 'grow', text: c.title }), el('span', { class: 'small mute', text: fmtDay(c.brief.event_date) })),
+    el('div', { class: 'tiles' }, el('div', { class: 'tile' }, el('b', { text: `${done}/${c.posts.length}` }), el('span', { text: 'Posted' })),
+      el('div', { class: 'tile' }, el('b', { text: String(c.posts.filter((p) => ['awaiting', 'held', 'ready'].includes(p.status)).length) }), el('span', { text: 'Need you' })),
+      el('div', { class: 'tile' }, el('b', { text: String(Math.max(0, daysBetween(todayStr(), c.brief.event_date))) }), el('span', { text: 'Days to go' }))),
+    next ? el('span', { class: 'small mute', text: `Next, post ${next.seq} ${next.phase.toLowerCase()}, ${fmtWhen(next.scheduledAt)}` }) : null);
+}
+
+function composer(s) {
+  const sel = s?.versions.find((v) => v.id === s.selected);
+  const ph = !s ? 'Message Encore' : { about: 'Tell me about the workshop', photo: 'Tap + to add your photo', look: 'Describe the look', banner: sel ? `Change version ${sel.n}` : 'Describe a change', schedule: 'Pick the schedule above' }[s.stage] || 'Message Encore';
+  const ta = el('textarea', { id: 'msg', rows: 1, placeholder: ph, 'aria-label': 'Message' });
+  const send = () => { const t = ta.value.trim(); if (!t || S.pending) return; const st = active()?.stage; work(st === 'look' ? 'Designing 2 banners' : st === 'banner' ? 'Updating your banner' : 'Thinking', () => onText(t)); };
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 150) + 'px'; });
+  return el('div', { class: 'comp' },
+    el('button', { class: `ib ${S.presets ? 'on' : ''}`, type: 'button', 'aria-label': 'Presets', 'aria-expanded': String(S.presets), onclick: () => { S.presets = !S.presets; render(); } }, icon('spark')),
+    el('button', { class: 'ib', type: 'button', 'aria-label': 'Add a photo', onclick: () => { if (s && missing(s.brief).length) { toast('Finish the workshop details first.'); return; } pickFile((p) => { if (s && s.stage !== 'schedule') usePhoto(s, p.id); else toast('Added to your photos'); }); } }, icon('plus')),
+    ta,
+    el('button', { class: 'ib send', type: 'button', 'aria-label': 'Send', disabled: Boolean(S.pending), onclick: send }, icon('send')));
+}
+function controls(s) {
+  if (!s || !s.versions.length || !['banner', 'look', 'schedule'].includes(s.stage)) return el('span');
+  const cb = el('input', { type: 'checkbox', id: 'showtext' }); cb.checked = S.showText; cb.addEventListener('change', () => { S.showText = cb.checked; render(); });
+  return el('div', { class: 'ctrl' },
+    el('label', { class: 'row', for: 'showtext' }, cb, 'Event text'),
+    el('div', { class: 'seg', role: 'group', 'aria-label': 'Text placement' }, ['bottom', 'top'].map((p) => el('button', { type: 'button', 'aria-pressed': String(s.pos === p), style: 'padding:0 14px', onclick: () => { s.pos = p; saveStudio(s); render(); }, text: p === 'bottom' ? 'Bottom' : 'Top' }))));
+}
+
+function backBtn(fallback) {
+  const to = S.back && S.back !== route ? S.back : fallback;
+  if (to === route) return null;
+  if (!to) return null;
+  const t = to.startsWith('campaign-') ? (S.campaigns[to.slice(9)]?.title || 'Campaign') : ({ home: 'Home', campaigns: 'Campaigns', chat: 'Chat', photos: 'Photos', profile: 'Profile' }[to] || 'Back');
+  return el('a', { class: 'btn sm', href: `#${to}`, style: 'align-self:flex-start;max-width:100%', onclick: (e) => { if (to === S.back) { e.preventDefault(); history.back(); } } },
+    icon('back'), el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: t }));
+}
+
+/* ---------- home: what needs me, when is my workshop, what goes out next ---------- */
+function startNew() { location.hash = '#chat'; work('Thinking', async () => { me('New workshop campaign'); newStudio(); }); }
+const relDay = (d) => { const n = daysBetween(todayStr(), d); return n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 7 ? `On ${parseDay(d).toLocaleDateString('en-US', { weekday: 'long' })}` : `In ${n} days`; };
+const secHead = (title, link) => el('div', { class: 'sech' }, el('h2', { text: title }), link ? el('a', { href: link[1], text: link[0] }) : null);
+
+function featCard(c, p) {
+  const when = p.status === 'ready' ? 'Time to post it now' : p.status === 'held' ? (igOn() ? 'Missed its time. Post it now or skip it.' : 'Missed its time. Approve it to post now.') : `Goes out ${relDay(p.date).replace(/^\w/, (ch) => ch.toLowerCase())} at ${fmtTime(p.time)}`;
+  const many = Object.keys(S.campaigns).length > 1;
+  const due = p.status === 'ready' || p.status === 'held';
+  const main = due && igOn()
+    ? el('button', { class: 'btn sm pri', type: 'button', onclick: (e) => postIt(c, p, e.currentTarget) }, icon('insta'), 'Post it')
+    : p.status === 'ready'
+      ? el('button', { class: 'btn sm pri', type: 'button', onclick: () => setPost(c, p, 'posted', 'Marked as posted'), text: 'Mark posted' })
+      : el('button', { class: 'btn sm pri', type: 'button', onclick: () => setPost(c, p, p.scheduledAt <= Date.now() ? 'ready' : 'approved', 'Approved'), text: 'Approve' });
+  const extra = due && igOn() ? el('div', { style: 'margin-top:10px' }, fmtPicker(c, p)) : p.status === 'ready' ? el('div', { class: 'row wrapr' },
+    el('button', { class: 'btn sm', type: 'button', onclick: () => download(postOpts(c, p), `post-${p.seq}.jpg`) }, icon('dl'), 'Image'),
+    el('button', { class: 'btn sm', type: 'button', onclick: () => copyCaption(p) }, icon('copy'), 'Caption')) : null;
+  return el('article', { class: 'feat' },
+    el('button', { class: 'feat-img', type: 'button', 'aria-label': `View post ${p.seq} full size`, onclick: async () => lightbox(await bannerURL(postOpts(c, p))) }, bannerImg(postOpts(c, p, 'post', .5), '')),
+    el('div', { class: 'feat-body' },
+      el('div', { class: 'row', style: 'gap:12px' },
+        el('a', { class: 'grow feat-link', href: `#campaign-${c.id}`, 'aria-label': `Review post ${p.seq} in the campaign` },
+          el('b', { text: `Post ${p.seq} · ${p.phase}` }), el('p', { class: 'small mute', text: many ? `${c.title} · ${when}` : when })),
+        main),
+      extra));
+}
+
+function countCard(c) {
+  const b = c.brief;
+  const days = Math.max(0, daysBetween(todayStr(), b.event_date));
+  const posted = c.posts.filter((p) => p.status === 'posted').length;
+  const next = c.posts.find((p) => ['planned', 'awaiting', 'approved', 'ready', 'held'].includes(p.status));
+  return el('a', { class: 'card count', href: `#campaign-${c.id}` },
+    el('div', { class: 'row', style: 'gap:14px' },
+      el('div', { class: 'cthumb' }, bannerImg(postOpts(c, c.posts[0], 'post', .2), '')),
+      el('div', { class: 'grow' }, el('b', { text: c.title }), el('p', { class: 'small mute', text: `${fmtDay(b.event_date)} · ${fmtTime(b.event_time)} · ${b.venue}` })),
+      el('div', { class: 'days' }, el('b', { text: days ? String(days) : 'Today' }), days ? el('span', { text: days === 1 ? 'day to go' : 'days to go' }) : null)),
+    el('div', { class: 'steps', role: 'img', 'aria-label': `${posted} of ${c.posts.length} posts out` }, c.posts.map((p) => el('i', { class: p.status }))),
+    el('div', { class: 'row small mute' }, el('span', { class: 'grow', text: `${posted} of ${c.posts.length} posts out` }), next ? el('span', { text: `Next ${fmtWhen(next.scheduledAt)}` }) : null));
+}
+
+function firstRun() {
+  return el('div', { class: 'card hero' },
+    el('h2', { text: 'Promote your next workshop' }),
+    el('p', { class: 'mute', text: 'Encore makes the banner from your photo, writes every caption and plans the countdown to your event.' }),
+    el('ol', {}, ['Tell Encore about the workshop', 'Add a photo of you', 'Pick a look for the banner'].map((t, i) => el('li', {}, el('span', { text: String(i + 1) }), t))),
+    el('p', { class: 'small mute', text: 'Tap New campaign above. It takes about 2 minutes, and nothing posts without your approval.' }));
+}
+
+function resumeCard(s) {
+  const v = s.versions.find((x) => x.id === s.selected) || s.versions.at(-1);
+  const stage = { about: 'Adding the workshop details', photo: 'Waiting for your photo', look: 'Picking the look', banner: `Refining the banner, version ${v?.n || 1}`, schedule: 'Choosing the schedule' }[s.stage] || 'In progress';
+  return el('div', { class: 'card stack' },
+    el('div', { class: 'resume' },
+      v && s.photoId ? el('div', { class: 'cthumb', style: 'width:64px' }, bannerImg({ photoId: s.photoId, recipe: v.recipe, text: missing(s.brief).length ? null : overlayFor(s.brief), pos: s.pos, scale: .2 }, '')) : null,
+      el('div', { class: 'grow' }, el('p', { class: 'eyebrow', text: 'Pick up where you left off' }), el('b', { text: s.brief.title || 'New workshop' }), el('p', { class: 'small mute', text: stage }))),
+    el('a', { class: 'btn pri block', href: '#chat', text: 'Continue in chat' }));
+}
+
+function homeView() {
+  const now = new Date();
+  const h = now.getHours();
+  const cs = Object.values(S.campaigns);
+  const live = cs.filter((c) => c.brief.event_date >= todayStr() && c.posts.some((p) => !['posted', 'skipped', 'missed'].includes(p.status)))
+    .sort((a, b) => a.brief.event_date.localeCompare(b.brief.event_date));
+  const need = waiting().sort((a, b) => a.p.scheduledAt - b.p.scheduledAt);
+  const s = active();
+  const nodes = [el('div', { class: 'hello' },
+    el('p', { class: 'eyebrow', text: now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) }),
+    el('h1', { text: h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' })),
+    el('div', { class: 'qa', role: 'group', 'aria-label': 'Quick actions' },
+      [['plus', 'New campaign', startNew, true], ['img', 'Photos', () => { location.hash = '#photos'; }], ['chat', 'Chat', () => { location.hash = '#chat'; }]]
+        .map(([ic, label, run, main]) => el('button', { type: 'button', class: main ? 'main' : '', onclick: run }, icon(ic), label)))];
+
+  if (need.length) {
+    nodes.push(secHead(need.length === 1 ? 'Needs you' : `${need.length} need you`, null),
+      el('div', { class: `rail ${need.length === 1 ? 'one' : ''}` }, need.map(({ c, p }) => featCard(c, p))));
+  } else if (live.length) {
+    nodes.push(el('div', { class: 'okbar', style: 'margin-top:20px' }, icon('check'), 'You are all set. Nothing needs you right now.'));
+  }
+  if (s) nodes.push(secHead('In progress', null), resumeCard(s));
+  else if (!cs.length) nodes.push(el('div', { style: 'margin-top:20px' }, firstRun()));
+
+  if (live.length) nodes.push(secHead(live.length === 1 ? 'Your workshop' : 'Your workshops', ['See all', '#campaigns']), ...live.slice(0, 3).map(countCard));
+
+  const upcoming = live.flatMap((c) => c.posts.filter((p) => ['planned', 'approved'].includes(p.status)).map((p) => ({ c, p })))
+    .sort((a, b) => a.p.scheduledAt - b.p.scheduledAt).slice(0, 4);
+  if (upcoming.length) {
+    nodes.push(secHead('Coming up', null), el('div', { class: 'group' }, upcoming.map(({ c, p }) => {
+      const d = parseDay(p.date);
+      return el('a', { class: 'lrow', href: `#campaign-${c.id}` },
+        el('div', { class: 'cal', 'aria-hidden': 'true' }, el('span', { text: d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() }), el('b', { text: String(d.getDate()) })),
+        el('div', { class: 'grow' }, el('b', { text: `Post ${p.seq} · ${p.phase}` }), el('p', { class: 'small mute', text: `${relDay(p.date)} at ${fmtTime(p.time)}${live.length > 1 ? ` · ${c.title}` : ''}` })),
+        p.status === 'approved' ? pill('approved') : null, icon('chev'));
+    })));
+  }
+
+  const setup = [
+    ['Add your name for the posters', Boolean(S.profile.name), () => { location.hash = '#profile'; }],
+    ['Sign in with Instagram', signedIn(), startSignIn],
+    ['Add a photo of you', Object.keys(S.photos).length > 0, () => { location.hash = '#photos'; }],
+    ['Pick your hashtags', Boolean(S.profile.hashtags), () => { location.hash = '#profile'; }],
+    ['Start your first campaign', cs.length > 0, startNew]];
+  const done = setup.filter((x) => x[1]).length;
+  if (done < setup.length) {
+    nodes.push(secHead('Get set up', null),
+      el('div', { class: 'row small mute', style: 'margin:-4px 0 8px' }, el('span', { class: 'grow', text: `${done} of ${setup.length} done` })),
+      el('div', { class: 'meter', role: 'progressbar', 'aria-valuenow': String(done), 'aria-valuemin': '0', 'aria-valuemax': String(setup.length), 'aria-label': 'Setup' }, el('i', { style: `width:${done / setup.length * 100}%` })),
+      el('div', { class: 'group' }, setup.map(([label, ok, run]) => el('button', { class: `lrow ${ok ? 'done' : ''}`, type: 'button', disabled: ok, onclick: run },
+        el('span', { class: `chk ${ok ? 'on' : ''}` }, ok ? icon('check') : null), el('div', { class: 'grow' }, el('b', { text: label })), ok ? null : icon('chev')))));
+  }
+  return el('div', {}, ...nodes);
+}
+
+/* ---------- other tabs ---------- */
+function campaignsView() {
+  const cs = Object.values(S.campaigns).sort((a, b) => b.created - a.created);
+  return el('div', { class: 'stack' }, el('h1', { text: 'Campaigns' }),
+    cs.length ? null : el('div', { class: 'stack' }, el('p', { class: 'mute', text: 'No campaigns yet.' }), el('button', { class: 'btn pri', type: 'button', style: 'align-self:flex-start', onclick: startNew, text: 'Start a campaign' })),
+    ...cs.map((c) => { const need = c.posts.filter((p) => ['awaiting', 'held', 'ready'].includes(p.status)).length; return el('a', { class: `item ${need ? 'acc' : ''}`, href: `#campaign-${c.id}` }, bannerImg(postOpts(c, c.posts[0], 'post', .2), ''), el('div', { class: 'grow' }, el('b', { text: c.title }), el('p', { class: 'small mute', text: `${fmtDay(c.brief.event_date)} · ${c.posts.filter((p) => p.status === 'posted').length} of ${c.posts.length} posted` })), need ? el('span', { class: 'pill awaiting', text: `${need} to do` }) : null); }));
+}
+function campaignView(id) {
+  const c = S.campaigns[id]; if (!c) return el('p', { class: 'mute', text: 'Campaign not found.' });
+  const b = c.brief;
+  const remove = el('button', { class: 'btn sm', type: 'button', text: 'Delete campaign' });
+  remove.onclick = () => { if (remove.dataset.sure) { delete S.campaigns[id]; store.del('campaigns', id); location.hash = '#campaigns'; return; } remove.dataset.sure = '1'; remove.textContent = 'Tap again to delete'; };
+  return el('div', { class: 'stack' },
+    el('h1', { text: c.title }),
+    el('p', { class: 'mute', text: `${fmtDay(b.event_date)} · ${fmtTime(b.event_time)} · ${b.venue}, ${b.city}` }),
+    el('div', { class: 'note' }, 'Put your ticket link in your Instagram bio while this runs, since captions point to the link in bio. ', el('a', { href: b.ticket_url, text: b.ticket_url })),
+    ...c.posts.map((p) => postDetail(c, p)),
+    el('div', { class: 'row', style: 'margin-top:8px' }, remove));
+}
+function postDetail(c, p) {
+  const cap = el('textarea', { id: `cap-${p.id}`, rows: 5, value: p.caption });
+  const head = el('input', { type: 'text', id: `hd-${p.id}`, value: p.headline || '', maxlength: 60 });
+  const save = el('button', { class: 'btn sm', type: 'button', text: 'Save edits', onclick: async () => { p.caption = cap.value; p.headline = head.value.trim() || p.headline; await saveCampaign(c); toast('Saved'); render(); } });
+  return el('details', { class: 'card', open: ['awaiting', 'held', 'ready'].includes(p.status) ? true : null },
+    el('summary', { class: 'row', style: 'cursor:pointer;list-style:none' }, el('b', { class: 'grow', text: `Post ${p.seq} · ${p.phase}` }), el('span', { class: 'small mute', text: fmtWhen(p.scheduledAt) }), pill(p.status)),
+    el('div', { class: 'stack', style: 'margin-top:12px' },
+      el('button', { class: 'vimg', type: 'button', style: 'border-radius:12px;max-width:360px', 'aria-label': `View post ${p.seq} full size`, onclick: async () => lightbox(await bannerURL(postOpts(c, p))) }, bannerImg(postOpts(c, p, 'post', .5), `Post ${p.seq}`)),
+      liveLinks(p),
+      igOn() && openPost(p) ? fmtPicker(c, p) : null,
+      el('div', { class: 'row wrapr' }, ...postActions(c, p),
+        el('button', { class: 'btn sm', type: 'button', onclick: () => download(postOpts(c, p), `post-${p.seq}.jpg`) }, icon('dl'), 'Feed'),
+        el('button', { class: 'btn sm', type: 'button', onclick: () => download(postOpts(c, p, 'story'), `story-${p.seq}.jpg`) }, icon('dl'), 'Story'),
+        el('button', { class: 'btn sm', type: 'button', onclick: () => copyCaption(p) }, icon('copy'), 'Caption'),
+        igOn() ? null : el('a', { class: 'btn sm', href: 'https://www.instagram.com/', text: 'Instagram' })),
+      p.status === 'posted' ? null : el('div', {}, el('label', { class: 'l', for: `hd-${p.id}`, text: 'Text on the image' }), head),
+      p.status === 'posted' ? el('p', { class: 'snip', style: '-webkit-line-clamp:unset', text: p.caption }) : el('div', {}, el('label', { class: 'l', for: `cap-${p.id}`, text: 'Caption' }), cap),
+      p.status === 'posted' ? null : save));
+}
+function photosView() {
+  const ps = Object.values(S.photos).sort((a, b) => b.created - a.created);
+  const used = new Set([...Object.values(S.studios).map((s) => s.photoId), ...Object.values(S.campaigns).map((c) => c.photoId)]);
+  return el('div', { class: 'stack' },
+    el('div', { class: 'row' }, el('h1', { class: 'grow', text: 'Photos' }), el('button', { class: 'btn sm pri', type: 'button', onclick: () => pickFile(() => render()) }, icon('plus'), 'Add')),
+    el('p', { class: 'mute', text: 'Clear, well lit photos of you, with no text on them, work best. They are saved in this browser.' }),
+    el('div', { class: 'pics' }, el('button', { class: 'pic add', type: 'button', 'aria-label': 'Add a photo', onclick: () => pickFile(() => render()) }, icon('plus')),
+      ps.map((p) => el('div', { class: 'pic' }, el('img', { src: p.data, alt: '' }),
+        used.has(p.id) ? null : el('button', { class: 'x', type: 'button', 'aria-label': 'Delete photo', text: '×', onclick: async () => { delete S.photos[p.id]; await store.del('photos', p.id); render(); } })))),
+    el('p', { class: 'small mute', text: 'Photos used in a banner or campaign cannot be deleted.' }));
+}
+function igCard() {
+  const u = S.auth?.user;
+  if (!u) return el('div', { class: 'card stack' },
+    el('div', { class: 'igrow' }, el('span', { class: 'igav' }, icon('insta')), el('div', { class: 'grow' }, el('b', { text: 'Instagram' }), el('p', { class: 'small mute', text: 'Sign in to post with one tap.' }))),
+    el('button', { class: 'btn pri block', type: 'button', onclick: startSignIn }, icon('insta'), 'Sign in with Instagram'));
+  return el('div', { class: 'card igrow' },
+    el('span', { class: 'igav' }, u.picture ? el('img', { src: u.picture, alt: '' }) : (u.username || '?')[0].toUpperCase()),
+    el('div', { class: 'grow' }, el('b', { text: `@${u.username}` }), el('p', { class: 'small mute', text: 'Signed in. Post it publishes to this account.' })),
+    el('button', { class: 'btn sm', type: 'button', onclick: () => window.encore.signOut(), text: 'Sign out' }));
+}
+function profileView() {
+  const P = S.profile;
+  const f = (id, label, val, attrs = {}) => { const i = el('input', { id, type: 'text', value: val || '', ...attrs }); return [el('div', {}, el('label', { class: 'l', for: id, text: label }), i), i]; };
+  const [nf, n] = f('p-name', 'Name on your posters', P.name, { placeholder: 'Udhay Dance Company' });
+  const [hf, h] = f('p-tags', 'Hashtags on every caption', P.hashtags, { placeholder: '#DenverDance #TamilDance' });
+  const [tf, t] = f('p-time', 'Default post time', P.postTime, { type: 'time' });
+  let fq = P.frequency || 3;
+  const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Post every' });
+  const ds = () => seg.replaceChildren(...[2, 3, 5, 7].map((x) => el('button', { type: 'button', 'aria-pressed': String(fq === x), onclick: () => { fq = x; ds(); }, text: `${x} days` }))); ds();
+  return el('form', { class: 'stack', onsubmit: async (e) => { e.preventDefault(); P.name = n.value.trim(); P.hashtags = h.value.trim(); if (isTime(t.value)) P.postTime = t.value; P.frequency = fq; urlCache.clear(); await saveProfile(); toast('Saved'); } },
+    el('h1', { text: 'Profile' }), igCard(), nf, hf, tf, el('div', {}, el('span', { class: 'l', text: 'Post every' }), seg),
+    el('button', { class: 'btn pri', type: 'submit', text: 'Save' }),
+    el('h3', { text: 'How Encore works' }),
+    el('p', { class: 'small mute', text: 'Your photos, chats and campaigns are saved in this browser on this device. Clearing site data removes them.' }),
+    el('p', { class: 'small mute', text: `Claude reads your brief, turns the look you describe into a poster recipe, edits it when you ask and writes the captions. Banners restyle your real photo with colour, light, backdrop and type. They cannot change your outfit. ${igOn() ? 'When a post is due, Encore brings it to Home and Post it sends it to Instagram.' : 'You post to Instagram yourself when Encore says it is time.'}` }));
+}
+
+boot();
+}
+</script>
+</body>
+</html>

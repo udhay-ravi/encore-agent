@@ -1,0 +1,16 @@
+{
+  "name": "encore-netlify",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Encore, a PR agent for dance workshops, as a static site with one Netlify function for Claude.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.10"
+  }
+}
