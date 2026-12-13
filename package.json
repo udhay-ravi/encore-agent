@@ -1,0 +1,13 @@
+{
+  "name": "encore-agent",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Encore, a PR agent for dance workshop promotion.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "netlify dev"
+  }
+}

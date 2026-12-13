@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Encore</title>
+  <meta name="theme-color" content="#f7f5f0">
+  <script src="/claude-shim.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f5f0;
+      --ink: #171719;
+      --muted: #77736d;
+      --card: #fff;
+      --line: #e7e2d8;
+      --accent: #c9a96e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.45 Inter, ui-sans-serif, system-ui, sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(680px, 100%); margin: 0 auto; min-height: 100vh; padding: 18px 16px 100px; }
+    header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+    .mark { width: 10px; height: 10px; background: var(--accent); transform: rotate(45deg); }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -.04em; }
+    h2 { margin: 0 0 12px; font-size: 22px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+    .grow { flex: 1; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    .stack { display: grid; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .muted { color: var(--muted); }
+    .thread { display: grid; gap: 14px; }
+    .message { max-width: 85%; border-radius: 16px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); }
+    .message.me { justify-self: end; background: var(--ink); color: #fff; border: 0; }
+    label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 5px; }
+    input, textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; outline: none; }
+    input:focus, textarea:focus { border-color: var(--ink); }
+    textarea { resize: vertical; min-height: 90px; }
+    .button { min-height: 42px; border: 0; border-radius: 999px; padding: 0 16px; background: #efede7; color: var(--ink); font-weight: 700; }
+    .button.primary { background: var(--ink); color: #fff; }
+    .button:disabled { opacity: .45; cursor: not-allowed; }
+    .dock { position: fixed; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--line); background: rgba(255,255,255,.92); backdrop-filter: blur(16px); }
+    .dock-inner { width: min(680px, 100%); margin: 0 auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+    .composer { display: flex; align-items: flex-end; gap: 8px; }
+    .composer textarea { min-height: 44px; max-height: 150px; border-radius: 22px; padding: 10px 14px; }
+    .send { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: var(--ink); color: #fff; font-size: 20px; }
+    .campaign { display: grid; gap: 12px; }
+    .post { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+    .poster { width: 84px; aspect-ratio: 4/5; border-radius: 10px; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg, #201a14, #c9a96e); color: #fff; text-align: center; padding: 8px; font-weight: 800; }
+    .pill { display: inline-block; width: fit-content; border-radius: 999px; background: #eee9df; color: #725a29; padding: 4px 9px; font-size: 12px; font-weight: 700; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .actions .button { min-height: 34px; font-size: 13px; }
+    .empty { border: 1px dashed var(--line); border-radius: 18px; padding: 24px 16px; text-align: center; }
+    @media (min-width: 700px) { .shell { padding-top: 28px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <span class="mark"></span>
+      <div class="grow">
+        <h1>Encore</h1>
+        <p class="subtitle">Your PR agent for dance workshops</p>
+      </div>
+    </header>
+    <section id="app"></section>
+  </main>
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="composer">
+        <textarea id="message" aria-label="Message Encore" placeholder="Tell me about your next workshop"></textarea>
+        <button id="send" class="send" aria-label="Send" type="button">↑</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const app = document.querySelector('#app');
+    const message = document.querySelector('#message');
+    const send = document.querySelector('#send');
+
+    const storage = {
+      get(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(`encore:${key}`)) ?? fallback; }
+        catch { return fallback; }
+      },
+      set(key, value) {
+        localStorage.setItem(`encore:${key}`, JSON.stringify(value));
+      }
+    };
+
+    const state = storage.get('state', {
+      brief: {},
+      messages: [{ role: 'agent', text: 'Welcome to Encore. Tell me the workshop title, date, time, venue, city, and ticket link.' }],
+      campaigns: []
+    });
+
+    function save() { storage.set('state', state); }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderMessages() {
+      const thread = el('div', 'thread');
+      for (const item of state.messages.slice(-30)) {
+        thread.append(el('div', `message ${item.role === 'me' ? 'me' : ''}`, item.text));
+      }
+      return thread;
+    }
+
+    function briefForm() {
+      const card = el('form', 'card stack');
+      const fields = [
+        ['title', 'Workshop title', 'text'],
+        ['event_date', 'Date', 'date'],
+        ['event_time', 'Start time', 'time'],
+        ['venue', 'Venue', 'text'],
+        ['city', 'City', 'text'],
+        ['ticket_url', 'Ticket link', 'url']
+      ];
+      for (const [key, labelText, type] of fields) {
+        const wrap = el('div');
+        wrap.append(el('label', '', labelText));
+        const input = el('input');
+        input.name = key;
+        input.type = type;
+        input.value = state.brief[key] || '';
+        input.required = true;
+        wrap.append(input);
+        card.append(wrap);
+      }
+      const about = el('div');
+      about.append(el('label', '', 'What the workshop teaches'));
+      const textarea = el('textarea');
+      textarea.name = 'about';
+      textarea.value = state.brief.about || '';
+      about.append(textarea);
+      card.append(about);
+      const submit = el('button', 'button primary', 'Create campaign');
+      submit.type = 'submit';
+      card.append(submit);
+      card.onsubmit = async (event) => {
+        event.preventDefault();
+        const data = new FormData(card);
+        state.brief = Object.fromEntries(data.entries());
+        if (state.brief.ticket_url && !/^https?:\/\//.test(state.brief.ticket_url)) {
+          state.brief.ticket_url = `https://${state.brief.ticket_url}`;
+        }
+        const now = Date.now();
+        const date = new Date(`${state.brief.event_date}T${state.brief.event_time}`);
+        const posts = [
+          { id: crypto.randomUUID(), seq: 1, phase: 'Announcement', date: state.brief.event_date, status: 'awaiting', scheduledAt: now + 86400000, caption: `New workshop. ${state.brief.title}. Tickets at the link in bio.` },
+          { id: crypto.randomUUID(), seq: 2, phase: 'Final call', date: state.brief.event_date, status: 'planned', scheduledAt: date.getTime(), caption: `Today is the day. ${state.brief.title}. Tickets at the link in bio.` }
+        ];
+        state.campaigns.unshift({
+          id: crypto.randomUUID(),
+          title: state.brief.title,
+          brief: { ...state.brief },
+          posts
+        });
+        state.messages.push({ role: 'agent', text: `Campaign created for ${state.brief.title}. Review each post before it goes out.` });
+        save();
+        render();
+      };
+      return card;
+    }
+
+    function campaignCard(campaign) {
+      const section = el('section', 'campaign');
+      section.append(el('h2', '', campaign.title));
+      for (const post of campaign.posts) {
+        const card = el('article', 'post');
+        const poster = el('div', 'poster', post.phase);
+        const body = el('div');
+        body.append(el('div', 'pill', post.status));
+        body.append(el('p', 'muted', post.caption));
+        const actions = el('div', 'actions');
+        if (post.status !== 'posted') {
+          const approve = el('button', 'button primary', 'Approve');
+          approve.onclick = () => { post.status = 'approved'; save(); render(); };
+          actions.append(approve);
+          const skip = el('button', 'button', 'Skip');
+          skip.onclick = () => { post.status = 'skipped'; save(); render(); };
+          actions.append(skip);
+        } else {
+          actions.append(el('span', 'pill', 'Posted'));
+        }
+        body.append(actions);
+        card.append(poster, body);
+        section.append(card);
+      }
+      return section;
+    }
+
+    function render() {
+      app.replaceChildren();
+      app.append(renderMessages());
+      if (!state.campaigns.length) {
+        app.append(briefForm());
+      } else {
+        const heading = el('h2', '', 'Campaigns');
+        app.append(heading);
+        state.campaigns.forEach((campaign) => app.append(campaignCard(campaign)));
+      }
+    }
+
+    async function submitMessage() {
+      const text = message.value.trim();
+      if (!text) return;
+      state.messages.push({ role: 'me', text });
+      message.value = '';
+
+      const sample = await window.claude?.use?.('sample');
+      if (sample) {
+        try {
+          const answer = await sample(`You are Encore, a PR agent for dance workshops. Answer briefly and avoid invented facts. Artist message: ${text}`);
+          state.messages.push({ role: 'agent', text: answer.text });
+        } catch (error) {
+          state.messages.push({ role: 'agent', text: 'AI is unavailable right now. The campaign form is still ready to use.' });
+        }
+      } else {
+        state.messages.push({ role: 'agent', text: 'Use the campaign form below to add the workshop details. AI is optional and can be enabled with server environment variables.' });
+      }
+      save();
+      render();
+    }
+
+    send.onclick = submitMessage;
+    message.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventEvent?.();
+        event.preventDefault();
+        submitMessage();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
